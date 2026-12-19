@@ -17,6 +17,9 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Cash balance and delivery progress saved in browser local storage
 - Starter safehouse with a visible property marker and $700 purchase interaction
 - Safehouse ownership saved with the player’s local game progress
+- Player health HUD and medkit inventory
+- Three collectible medkit pickups and a healing action that restores 50 health
+- Health and medkit count saved in browser local storage
 
 ## Master direction
 - Large open city with surrounding countryside and districts
