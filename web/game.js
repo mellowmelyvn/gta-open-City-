@@ -1,4 +1,5 @@
 import { createCityLife } from './city-life.js';
+import { createCityServices } from './city-services.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene = new THREE.Scene();
@@ -134,6 +135,7 @@ addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=tr
 addEventListener('keyup',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=false;if(e.key==='s'||e.key==='ArrowDown')keys.back=false;if(e.key==='a'||e.key==='ArrowLeft')keys.left=false;if(e.key==='d'||e.key==='ArrowRight')keys.right=false;});
 
 const updateCityLife = createCityLife(THREE, scene, box);
+const updateCityServices = createCityServices(THREE, scene, box);
 let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
@@ -172,6 +174,7 @@ function animate(now){
  if(weather==='RAIN')sun.intensity*=.45;
  updateRain(dt,actor.position);
  updateCityLife(dt,actor.position);
+ updateCityServices(dt,now/1000);
  renderer.render(scene,camera);
 }
 setWeather('CLEAR');
