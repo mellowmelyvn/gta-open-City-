@@ -142,6 +142,28 @@ const updateCityServices = createCityServices(THREE, scene, box);
 const updatePolice = createPoliceSystem(THREE, scene, box);
 const updateEmergency = createEmergencyServices(THREE, scene, box);
 const gameplay = createGameplaySystems(THREE, scene);
+const miniMap = document.getElementById('miniMap');
+const mapContext = miniMap.getContext('2d');
+function drawMiniMap(actor) {
+ const ctx=mapContext, size=miniMap.width, center=size/2, scale=size/240;
+ ctx.clearRect(0,0,size,size);
+ ctx.save();
+ ctx.beginPath();ctx.arc(center,center,center-2,0,Math.PI*2);ctx.clip();
+ ctx.fillStyle='#203b35';ctx.fillRect(0,0,size,size);
+ ctx.strokeStyle='#59656a';ctx.lineWidth=7;
+ for(let p=-100;p<=100;p+=50){
+  const q=center+p*scale;
+  ctx.beginPath();ctx.moveTo(q,0);ctx.lineTo(q,size);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,q);ctx.lineTo(size,q);ctx.stroke();
+ }
+ ctx.fillStyle='#ffd45c';ctx.beginPath();ctx.arc(center+50*scale,center+50*scale,4,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#35d7ff';ctx.beginPath();ctx.arc(center-50*scale,center-50*scale,4,0,Math.PI*2);ctx.fill();
+ const px=center+actor.position.x*scale, pz=center+actor.position.z*scale;
+ ctx.translate(px,pz);ctx.rotate(-yaw);
+ ctx.fillStyle='#ffffff';ctx.strokeStyle='#07131b';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,7);ctx.lineTo(0,4);ctx.lineTo(-6,7);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+}
 let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
@@ -184,6 +206,7 @@ function animate(now){
  updatePolice(dt,actor,driving,speed);
  updateEmergency(dt,actor);
  gameplay.update(dt,actor,driving,player);
+ drawMiniMap(actor);
  renderer.render(scene,camera);
 }
 setWeather('CLEAR');
