@@ -7,3 +7,5 @@
 #vehicleChoices button span{display:block;font-size:11px;font-weight:normal;color:#b9d6df;margin-top:5px}
 #vehicleChoices button.selected{border-color:#62d7ff;background:#15506b}
 #closeGarage{width:100%;background:#293d49}
+
+#wantedLevel{color:#ff6969;font-weight:800;text-shadow:0 0 8px #ff3030;letter-spacing:.5px}
