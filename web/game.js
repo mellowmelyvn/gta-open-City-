@@ -1,3 +1,4 @@
+import { createCityLife } from './city-life.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene = new THREE.Scene();
@@ -132,6 +133,7 @@ document.getElementById('jump').addEventListener('pointerdown',()=>{if(!driving&
 addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=true;if(e.key==='s'||e.key==='ArrowDown')keys.back=true;if(e.key==='a'||e.key==='ArrowLeft')keys.left=true;if(e.key==='d'||e.key==='ArrowRight')keys.right=true;});
 addEventListener('keyup',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=false;if(e.key==='s'||e.key==='ArrowDown')keys.back=false;if(e.key==='a'||e.key==='ArrowLeft')keys.left=false;if(e.key==='d'||e.key==='ArrowRight')keys.right=false;});
 
+const updateCityLife = createCityLife(THREE, scene, box);
 let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
@@ -169,6 +171,7 @@ function animate(now){
  if(weather==='CLOUDY')sun.intensity*=.65;
  if(weather==='RAIN')sun.intensity*=.45;
  updateRain(dt,actor.position);
+ updateCityLife(dt,actor.position);
  renderer.render(scene,camera);
 }
 setWeather('CLEAR');
