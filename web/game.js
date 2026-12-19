@@ -183,7 +183,7 @@ function animate(now){
  updateCityServices(dt,now/1000);
  updatePolice(dt,actor,driving,speed);
  updateEmergency(dt,actor);
- gameplay.update(dt,actor,driving);
+ gameplay.update(dt,actor,driving,player);
  renderer.render(scene,camera);
 }
 setWeather('CLEAR');
