@@ -1,6 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/city_generator.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/mobile_controls.gd" id="3"]
 
 [sub_resource type="PlaneMesh" id="Plane"]
 size = Vector2(100, 100)
@@ -31,6 +33,9 @@ mesh = SubResource("Plane")
 [node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("GroundShape")
 
+[node name="StarterCity" type="Node3D" parent="."]
+script = ExtResource("2")
+
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 1, 0)
 script = ExtResource("1")
@@ -51,3 +56,6 @@ spring_length = 5.5
 
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
 current = true
+
+[node name="MobileControls" type="CanvasLayer" parent="."]
+script = ExtResource("3")
