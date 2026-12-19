@@ -1,21 +1,32 @@
 # GTA Open City
 
-An original 3D open-world game project built with Godot 4 and GDScript.
+GTA Open City is an original mobile-first 3D open-world game project. The current browser prototype uses Three.js and JavaScript in the `web/` folder so development can be managed directly in GitHub.
 
-## Current prototype
-- Third-person capsule placeholder character with follow camera
-- Basic movement and jumping
-- Procedurally generated starter city with roads and collision-enabled buildings
-- On-screen touch buttons for movement and jump
-- Mobile-friendly Compatibility renderer and canvas UI stretch
+## Current prototype systems
+- 3D city grid, roads, buildings, trees and follow camera
+- Third-person placeholder character with movement and jump
+- Selectable vehicle garage with four prototype vehicles
+- Basic driving controls and wheel rotation
+- Simulated day/night cycle and automatic clear/cloudy/rain weather
+- Ambient traffic and pedestrian prototypes
+- Traffic signals, shop fronts, petrol station and pedestrian crossing props
+- Police patrol cars and a basic wanted-level/pursuit prototype
+- Hospital, ambulance and fire-station props
+- Touch controls and mobile HUD
 
-## Planned direction
-Offline story mode and free roam come first. The longer-term plan includes a modern African-inspired city, countryside, vehicles, garages, missions, NPCs, dynamic day/night and automatic weather, properties, aircraft, boats, and later online multiplayer.
+## Master direction
+- Large open city with surrounding countryside and districts
+- Offline single-player story mode and free roam first
+- Online multiplayer as a later phase, after the offline foundation is stable
+- More detailed player characters, animations, vehicle models and handling
+- Proper traffic rules, pedestrian behaviour and emergency response
+- Missions, activities, money, shops, garages, properties and save/load
+- More vehicles, bikes, aircraft and boats
+- Realistic time, weather, lighting, sound and graphics
+- Android installable APK packaging after the web build is stable
 
-## Run
-1. Install Godot 4 on a computer.
-2. Download or clone this repository.
-3. Import the folder containing project.godot.
-4. Press Play.
+## Development
+The game source is in `web/`. Open `web/index.html` through a local static web server or deploy the `web/` folder using GitHub Pages. Three.js is currently loaded from a public CDN, so an internet connection is required for that dependency.
 
-This is an early playable foundation, not a finished game or Android APK. Detailed character and vehicle models, driving physics, sound, saving, and Android export still need implementation and testing.
+## Important status
+This is an evolving prototype. The systems listed above are early implementations and have not yet been fully play-tested, optimized, or balanced. The repository is source code, not an APK. Android packaging, device testing, performance optimization, and the full game content remain future work.
