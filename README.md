@@ -13,6 +13,7 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Police patrol cars and a basic wanted-level/pursuit prototype
 - Hospital, ambulance and fire-station props
 - Touch controls and mobile HUD
+- Live minimap showing player position, heading, delivery point and safehouse
 - First delivery mission with a world checkpoint and $500 reward
 - Cash balance and delivery progress saved in browser local storage
 - Starter safehouse with a visible property marker and $700 purchase interaction
@@ -20,6 +21,7 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Player health HUD and medkit inventory
 - Three collectible medkit pickups and a healing action that restores 50 health
 - Health and medkit count saved in browser local storage
+- Collected medkit pickup locations remain collected after reloading the game
 
 ## Master direction
 - Large open city with surrounding countryside and districts
