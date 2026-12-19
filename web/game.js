@@ -2,6 +2,7 @@ import { createCityLife } from './city-life.js';
 import { createCityServices } from './city-services.js';
 import { createPoliceSystem } from './police-system.js';
 import { createEmergencyServices } from './emergency-services.js';
+import { createGameplaySystems } from './gameplay-systems.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene = new THREE.Scene();
@@ -140,6 +141,7 @@ const updateCityLife = createCityLife(THREE, scene, box);
 const updateCityServices = createCityServices(THREE, scene, box);
 const updatePolice = createPoliceSystem(THREE, scene, box);
 const updateEmergency = createEmergencyServices(THREE, scene, box);
+const gameplay = createGameplaySystems(THREE, scene);
 let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
@@ -181,6 +183,7 @@ function animate(now){
  updateCityServices(dt,now/1000);
  updatePolice(dt,actor,driving,speed);
  updateEmergency(dt,actor);
+ gameplay.update(dt,actor,driving);
  renderer.render(scene,camera);
 }
 setWeather('CLEAR');
