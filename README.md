@@ -13,6 +13,8 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Police patrol cars and a basic wanted-level/pursuit prototype
 - Hospital, ambulance and fire-station props
 - Touch controls and mobile HUD
+- First delivery mission with a world checkpoint and $500 reward
+- Cash balance and delivery progress saved in browser local storage
 
 ## Master direction
 - Large open city with surrounding countryside and districts
