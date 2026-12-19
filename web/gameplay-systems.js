@@ -8,6 +8,7 @@ export function createGameplaySystems(THREE, scene) {
   let ownsSafehouse = saved.ownsSafehouse === true;
   let health = Number.isFinite(saved.health) ? Math.max(0, Math.min(100, saved.health)) : 100;
   let medkits = Number.isFinite(saved.medkits) ? Math.max(0, saved.medkits) : 0;
+  const collectedMedkitIds = new Set(Array.isArray(saved.collectedMedkitIds) ? saved.collectedMedkitIds : []);
   let active = false;
   let nearSafehouse = false;
 
@@ -25,7 +26,8 @@ export function createGameplaySystems(THREE, scene) {
   function save() {
     try {
       localStorage.setItem('openCitySave', JSON.stringify({
-        cash, deliveries: completed, ownsSafehouse, health, medkits
+        cash, deliveries: completed, ownsSafehouse, health, medkits,
+        collectedMedkitIds: [...collectedMedkitIds]
       }));
     } catch { /* Local saving may be disabled by the browser. */ }
     render();
@@ -90,7 +92,7 @@ export function createGameplaySystems(THREE, scene) {
 
   // Collectible first-aid kits.
   const pickups = [];
-  for (const [x, z] of [[-25, 25], [25, 75], [75, 25]]) {
+  for (const [id, [x, z]] of [[-25, 25], [25, 75], [75, 25]].entries()) {
     const kit = new THREE.Group();
     const pack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.65, 0.45), new THREE.MeshStandardMaterial({ color: 0xf4f4f4 }));
     const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.48, 0.08), new THREE.MeshBasicMaterial({ color: 0xe34242 }));
@@ -100,7 +102,9 @@ export function createGameplaySystems(THREE, scene) {
     kit.add(pack, crossV, crossH);
     kit.position.set(x, 0.8, z);
     scene.add(kit);
-    pickups.push({ mesh: kit, taken: false });
+    const taken = collectedMedkitIds.has(id);
+    kit.visible = !taken;
+    pickups.push({ id, mesh: kit, taken });
   }
 
   missionButton.addEventListener('click', () => {
@@ -159,6 +163,7 @@ export function createGameplaySystems(THREE, scene) {
         if (distance < 2.4) {
           pickup.taken = true;
           pickup.mesh.visible = false;
+          collectedMedkitIds.add(pickup.id);
           medkits += 1;
           save();
           hint.textContent = 'Medkit collected — tap HEAL to restore health';
