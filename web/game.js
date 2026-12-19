@@ -1,5 +1,6 @@
 import { createCityLife } from './city-life.js';
 import { createCityServices } from './city-services.js';
+import { createPoliceSystem } from './police-system.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene = new THREE.Scene();
@@ -136,6 +137,7 @@ addEventListener('keyup',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=fals
 
 const updateCityLife = createCityLife(THREE, scene, box);
 const updateCityServices = createCityServices(THREE, scene, box);
+const updatePolice = createPoliceSystem(THREE, scene, box);
 let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
@@ -175,6 +177,7 @@ function animate(now){
  updateRain(dt,actor.position);
  updateCityLife(dt,actor.position);
  updateCityServices(dt,now/1000);
+ updatePolice(dt,actor,driving,speed);
  renderer.render(scene,camera);
 }
 setWeather('CLEAR');
