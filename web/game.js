@@ -50,15 +50,46 @@ box(1,1.5,.65,0x1d344d,0,.95,0,player);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color:0xc58f69}));
 head.position.y=1.95; head.castShadow=true; player.add(head);
 
-// Car with visible wheels
-const car=new THREE.Group(); scene.add(car); car.position.set(5,.65,0);
-box(2.2,.65,4,0xc52e32,0,0,0,car); box(1.8,.7,1.8,0x9ac6d6,0,.62,-.2,car);
-const wheels=[];
-for(const x of [-1.05,1.05]) for(const z of [-1.25,1.25]){
- const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),new THREE.MeshStandardMaterial({color:0x17191b}));
- wheel.rotation.z=Math.PI/2; wheel.position.set(x,-.25,z); car.add(wheel); wheels.push(wheel);
+// Vehicle collection and garage
+const vehicleTypes=[
+ {name:'Street Sedan',type:'sedan',color:0xc52e32,top:0x9ac6d6,power:7,max:15},
+ {name:'City SUV',type:'suv',color:0x276b45,top:0x719b9e,power:6,max:12},
+ {name:'Sport Coupe',type:'sport',color:0xe0a52b,top:0x26394b,power:10,max:21},
+ {name:'Off-road 4x4',type:'offroad',color:0xaaa99a,top:0x455344,power:8,max:16}
+];
+let selectedVehicle=0,car=new THREE.Group(),wheels=[];
+function buildVehicle(spec){
+ const group=new THREE.Group(),wheelSet=[];
+ const width=spec.type==='suv'||spec.type==='offroad'?2.45:2.2;
+ const length=spec.type==='sport'?4.4:4;
+ box(width,.68,length,spec.color,0,0,0,group);
+ box(width*.82,.72,spec.top,0,.0,.62,-.18,group);
+ for(const x of [-width*.48,width*.48]) for(const z of [-1.28,1.28]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(spec.type==='offroad'?.44:.38,spec.type==='offroad'?.44:.38,.24,16),new THREE.MeshStandardMaterial({color:0x17191b}));
+  wheel.rotation.z=Math.PI/2;wheel.position.set(x,-.27,z);group.add(wheel);wheelSet.push(wheel);
+ }
+ return {group,wheels:wheelSet};
 }
-
+function selectVehicle(index){
+ selectedVehicle=index;
+ if(car.parent)scene.remove(car);
+ const built=buildVehicle(vehicleTypes[index]);car=built.group;wheels=built.wheels;
+ car.position.set(5,.65,0);car.rotation.y=yaw;scene.add(car);speed=0;
+ document.querySelectorAll('#vehicleChoices button').forEach((b,i)=>b.classList.toggle('selected',i===index));
+ document.getElementById('hint').textContent=vehicleTypes[index].name+' selected — go to your car';
+}
+vehicleTypes.forEach((v,i)=>{
+ const b=document.createElement('button');b.innerHTML=v.name+'<span>Max speed: '+v.max+' km/h</span>';
+ b.addEventListener('click',()=>{if(driving){document.getElementById('hint').textContent='Exit your current vehicle first';return;}selectVehicle(i);});
+ document.getElementById('vehicleChoices').appendChild(b);
+});
+selectVehicle(0);
+const garagePanel=document.getElementById('garagePanel');
+document.getElementById('garageButton').addEventListener('click',()=>{
+ if(driving){document.getElementById('hint').textContent='Exit the vehicle before opening the garage';return;}
+ garagePanel.classList.add('open');garagePanel.setAttribute('aria-hidden','false');
+});
+document.getElementById('closeGarage').addEventListener('click',()=>{garagePanel.classList.remove('open');garagePanel.setAttribute('aria-hidden','true');});
 // Automatic weather: clear, cloudy and rain
 let weather='CLEAR', weatherTimer=55;
 const rainCount=420;
@@ -110,8 +141,8 @@ function animate(now){
  if(driving){
   const steering=THREE.MathUtils.clamp(Math.abs(speed)*3,0,1);
   yaw+=turn*.95*steering*dt;
-  if(keys.forward)speed+=7*dt; if(keys.back)speed-=10*dt;
-  speed*=Math.pow(.985,dt*60); speed=THREE.MathUtils.clamp(speed,-5,15);
+  if(keys.forward)speed+=vehicleTypes[selectedVehicle].power*dt; if(keys.back)speed-=10*dt;
+  speed*=Math.pow(.985,dt*60); speed=THREE.MathUtils.clamp(speed,-5,vehicleTypes[selectedVehicle].max);
   car.rotation.y=yaw;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;
   wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
  }else{
