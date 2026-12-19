@@ -1,0 +1,66 @@
+export function createCityServices(THREE, scene, box) {
+  const signals = [];
+  const red = new THREE.MeshStandardMaterial({color:0xff2424,emissive:0x650000});
+  const amber = new THREE.MeshStandardMaterial({color:0xffbd32,emissive:0x503000});
+  const green = new THREE.MeshStandardMaterial({color:0x36ed78,emissive:0x005020});
+  function crossing(x,z,vertical=false) {
+    for(let i=0;i<7;i++) {
+      if(vertical) box(5,.035,.48,0xf3f0df,x-3+i,z*0+0.16,z);
+      else box(.48,.035,5,0xf3f0df,x,.16,z-3+i);
+    }
+  }
+  // Marked pedestrian crossings at the four main junctions.
+  for(const c of [-50,0,50]) {
+    crossing(c-9,c,true); crossing(c+9,c,true);
+    crossing(c,c-9,false); crossing(c,c+9,false);
+  }
+  function trafficLight(x,z,rotation=0) {
+    const pole=box(.18,4,.18,0x343a40,x,2,z);
+    box(.75,1.9,.45,0x20252a,x,4.45,z);
+    const lamps=[];
+    for(let i=0;i<3;i++) {
+      const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),[red,amber,green][i].clone());
+      lamp.position.set(x,5.05-i*.6,z+.25);scene.add(lamp);lamps.push(lamp);
+    }
+    signals.push({lamps,phase:Math.random()*18});
+  }
+  for(const p of [-50,0,50]) {
+    trafficLight(p-8,p-8); trafficLight(p+8,p+8,Math.PI);
+  }
+  // Small neighbourhood shops with signboards and bright storefronts.
+  const shopData=[[-35, -35, 'MARKET',0xd9a441], [35,35,'MINI MART',0x4c9cba], [-35,35,'CAFE',0xb86c4e]];
+  for(const [x,z,label,color] of shopData) {
+    box(10,5,8,0xd2c5ad,x,2.5,z);
+    box(10.2,.75,.35,color,x,4.2,z-4.15);
+    box(3,2.1,.16,0x263d49,x-2,1.5,z-4.12);
+    box(2.1,2.1,.16,0x8ed5e6,x+2.1,1.5,z-4.12);
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#17232b';ctx.fillRect(0,0,512,128);
+    ctx.fillStyle='#ffffff';ctx.font='bold 64px sans-serif';ctx.textAlign='center';ctx.fillText(label,256,85);
+    const tex=new THREE.CanvasTexture(canvas);
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(8.5,.85),new THREE.MeshBasicMaterial({map:tex}));
+    sign.position.set(x,4.2,z-4.34);scene.add(sign);
+  }
+  // Fuel station forecourt, canopy and dispensers.
+  const fx=75,fz=-25;
+  box(19,.12,16,0x5a6064,fx,.12,fz);
+  box(18,.35,15,0xd8d8d2,fx,5,fz);
+  for(const dx of [-8,8]) for(const dz of [-6,6]) box(.35,5,.35,0xd4d7d8,fx+dx,2.5,fz+dz);
+  box(6,.5,.5,0xc62f2f,fx,5.45,fz-7.7);
+  for(const dx of [-5,0,5]) {
+    box(1.1,2,1.1,0xe7e8e6,fx+dx,1.15,fz);
+    box(.75,.45,.12,0x263b46,fx+dx,1.65,fz-.57);
+    box(.22,.5,.18,0x17191b,fx+dx+.45,1.25,fz-.5);
+  }
+  const fuelSign=box(5,2.5,.3,0xc62f2f,fx,7.2,fz-7.8);
+  return function updateCityServices(dt, elapsed) {
+    for(const s of signals) {
+      s.phase=(s.phase+dt)%18;
+      const active=s.phase<8?0:s.phase<10?1:2;
+      s.lamps.forEach((lamp,i)=>{
+        lamp.material.emissiveIntensity=i===active?1.8:.05;
+        lamp.material.color.setHex(i===active?[0xff2424,0xffbd32,0x36ed78][i]:0x303030);
+      });
+    }
+  };
+}
