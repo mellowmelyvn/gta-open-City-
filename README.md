@@ -15,6 +15,8 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Touch controls and mobile HUD
 - First delivery mission with a world checkpoint and $500 reward
 - Cash balance and delivery progress saved in browser local storage
+- Starter safehouse with a visible property marker and $700 purchase interaction
+- Safehouse ownership saved with the player’s local game progress
 
 ## Master direction
 - Large open city with surrounding countryside and districts
