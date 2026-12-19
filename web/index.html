@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101820">
+  <title>GTA Open City</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loading"><div class="logo">OPEN CITY</div><div class="loading-track"><span></span></div><small>BUILDING THE CITY...</small></div>
+  <div id="hud">
+    <div class="topbar"><strong>OPEN CITY</strong><span id="clock">08:00</span><span id="weather">CLEAR</span></div>
+    <div id="hint">Explore the city</div>
+    <div class="controls">
+      <div class="pad">
+        <button data-key="forward">▲</button>
+        <div><button data-key="left">◀</button><button data-key="back">▼</button><button data-key="right">▶</button></div>
+      </div>
+      <button id="enterCar">ENTER CAR</button>
+      <button id="jump">JUMP</button>
+    </div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
