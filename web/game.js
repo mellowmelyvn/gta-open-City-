@@ -48,7 +48,15 @@ for(let x=-90;x<=90;x+=25) for(let z=-90;z<=90;z+=25){
  const h=9+Math.random()*25,w=10+Math.random()*5,d=10+Math.random()*5;
  box(w,h,d,buildingColors[Math.floor(Math.random()*buildingColors.length)],x,h/2,z);
  buildingColliders.push({x,z,halfW:w/2,halfD:d/2});
- for(let y=4;y<h-2;y+=5) for(let side of [-1,1]) box(.12,1.2,1.6,0x8ed4e8,x+side*(w/2+.01),y,z-2.5);
+ const glass=new THREE.MeshStandardMaterial({color:0x8ed4e8,metalness:.38,roughness:.22,emissive:0x173746,emissiveIntensity:.16});
+ for(let y=3.5;y<h-1.5;y+=4.2){
+  for(let side of [-1,1]) for(let wz=-d/2+1.5;wz<d/2-1;wz+=3.2){
+   const pane=new THREE.Mesh(new THREE.BoxGeometry(.13,1.65,1.85),glass);pane.position.set(x+side*(w/2+.015),y,z+wz);pane.castShadow=false;scene.add(pane);
+  }
+  for(let side of [-1,1]) for(let wx=-w/2+1.5;wx<w/2-1;wx+=3.2){
+   const pane=new THREE.Mesh(new THREE.BoxGeometry(1.85,1.65,.13),glass);pane.position.set(x+wx,y,z+side*(d/2+.015));pane.castShadow=false;scene.add(pane);
+  }
+ }
 }
 for(let x=-85;x<=85;x+=25) for(let z=-85;z<=85;z+=25){
  if(Math.abs(x%50)<10||Math.abs(z%50)<10) continue;
