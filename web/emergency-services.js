@@ -37,9 +37,20 @@ export function createEmergencyServices(THREE, scene, box) {
   // Fire station building.
   box(20,8,15,0xb8c1c5,78,4,67);
   box(8,4,.25,0x8c3030,78,2.2,59.3);
+  // Active fire at the industrial yard, visible until a fire engine responds.
+  const fireSite=new THREE.Group();fireSite.position.set(105,0,95);scene.add(fireSite);
+  const fireMaterials=[0xff4a12,0xffa21a,0xffdf68].map(color=>new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));
+  const flames=[];
+  for(let i=0;i<7;i++){
+    const flame=new THREE.Mesh(new THREE.ConeGeometry(.55+(i%3)*.12,2.1+(i%2)*.7,7),fireMaterials[i%3]);
+    flame.position.set(Math.sin(i*2.4)*.8,1+((i%3)*.45),Math.cos(i*2.4)*.7);fireSite.add(flame);flames.push(flame);
+  }
+  const smoke=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),new THREE.MeshBasicMaterial({color:0x55585b,transparent:true,opacity:.32}));
+  smoke.position.y=4.1;fireSite.add(smoke);
+  let fireActive=true,fireState='idle',fireUnit=null,fireTimer=0,fireCooldown=0;
   // Small emergency dispatch notice on HUD.
   const notice=document.getElementById('emergencyNotice');
-  let noticeTimer=0, dispatchUnit=null, dispatchState='idle', dispatchCooldown=0;
+  let noticeTimer=0, dispatchUnit=null, dispatchState='idle', dispatchCooldown=0, uptime=0;
   function dispatchAmbulance(target){
     if(dispatchCooldown>0 || dispatchState!=='idle') return false;
     dispatchUnit=units.filter(u=>u.kind==='ambulance').sort((a,b)=>a.g.position.distanceTo(target)-b.g.position.distanceTo(target))[0];
@@ -49,11 +60,30 @@ export function createEmergencyServices(THREE, scene, box) {
     noticeTimer=30;return true;
   }
   function updateEmergency(dt, actor) {
+    uptime+=dt;
     for(const u of units) {
       u.phase+=dt;
       u.g.position.y=.015+Math.sin(u.phase*2)*.015;
     }
     dispatchCooldown=Math.max(0,dispatchCooldown-dt);
+    fireCooldown=Math.max(0,fireCooldown-dt);
+    if(fireActive){
+      fireSite.visible=true;
+      flames.forEach((flame,i)=>{flame.scale.y=.82+Math.sin(uptime+i*1.7)*.22;flame.rotation.y+=dt*(i%2?1:-1);});
+      smoke.position.y=4.1+Math.sin(uptime*.7)*.25;smoke.scale.setScalar(1+Math.sin(uptime*.5)*.08);
+    }else fireSite.visible=false;
+    if(fireState==='outbound' && fireUnit){
+      const dx=fireSite.position.x-fireUnit.g.position.x,dz=fireSite.position.z-fireUnit.g.position.z,dist=Math.hypot(dx,dz);
+      if(dist>3){const step=Math.min(dist,10*dt);fireUnit.g.position.x+=dx/dist*step;fireUnit.g.position.z+=dz/dist*step;fireUnit.g.rotation.y=Math.atan2(dx,dz);}
+      else{fireState='extinguishing';fireTimer=7;if(notice)notice.textContent='FIRE CREW EXTINGUISHING FIRE';}
+    }else if(fireState==='extinguishing'){
+      fireTimer-=dt;
+      if(fireTimer<=0){fireActive=false;fireState='returning';if(notice)notice.textContent='FIRE EXTINGUISHED • RESPONSE COMPLETE';}
+    }else if(fireState==='returning' && fireUnit){
+      const dx=fireUnit.home.x-fireUnit.g.position.x,dz=fireUnit.home.z-fireUnit.g.position.z,dist=Math.hypot(dx,dz);
+      if(dist>2){const step=Math.min(dist,10*dt);fireUnit.g.position.x+=dx/dist*step;fireUnit.g.position.z+=dz/dist*step;fireUnit.g.rotation.y=Math.atan2(dx,dz);}
+      else{fireUnit=null;fireState='idle';}
+    }
     if(dispatchUnit){
       const target=dispatchState==='outbound'?actor.position:dispatchUnit.home;
       const dx=target.x-dispatchUnit.g.position.x,dz=target.z-dispatchUnit.g.position.z;
@@ -69,6 +99,15 @@ export function createEmergencyServices(THREE, scene, box) {
     }
     if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0&&notice&&dispatchState==='idle')notice.textContent='EMERGENCY SERVICES AVAILABLE';}
   }
+  function dispatchFireEngine(){
+    if(fireCooldown>0 || fireState!=='idle' || !fireActive)return false;
+    fireUnit=units.find(u=>u.kind==='fire');
+    if(!fireUnit)return false;
+    fireState='outbound';fireCooldown=55;
+    if(notice)notice.textContent='FIRE ENGINE DISPATCHED';
+    noticeTimer=55;return true;
+  }
+  updateEmergency.dispatchFireEngine=dispatchFireEngine;
   updateEmergency.dispatchAmbulance=dispatchAmbulance;
   return updateEmergency;
 }
