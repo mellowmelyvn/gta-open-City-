@@ -1,6 +1,6 @@
 export function createPoliceSystem(THREE, scene, box) {
   const police = [];
-  let wanted = 0, speedingTime = 0, cooldown = 0;
+  let wanted = 0, speedingTime = 0, cooldown = 0, bustedEvent = false;
   const bodyMat = new THREE.MeshStandardMaterial({color:0xe8edf0,roughness:.55});
   const darkMat = new THREE.MeshStandardMaterial({color:0x172b3c,roughness:.6});
   function makePoliceCar(x,z) {
@@ -21,6 +21,7 @@ export function createPoliceSystem(THREE, scene, box) {
   const label=document.getElementById('wantedLevel');
   function setWanted(n){wanted=THREE.MathUtils.clamp(n,0,5);if(label)label.textContent=wanted?'WANTED  '+'★'.repeat(wanted):'NO WANTED LEVEL';}
   return function updatePolice(dt, actor, driving, speed) {
+    bustedEvent=false;
     if(driving && Math.abs(speed)>17) speedingTime+=dt; else speedingTime=Math.max(0,speedingTime-dt*1.5);
     if(speedingTime>3 && wanted===0){setWanted(1);speedingTime=0;}
     cooldown=Math.max(0,cooldown-dt);
@@ -33,11 +34,18 @@ export function createPoliceSystem(THREE, scene, box) {
         const dx=actor.position.x-p.g.position.x,dz=actor.position.z-p.g.position.z;
         const dist=Math.hypot(dx,dz);
         if(dist>2){const step=Math.min(dist, (7+wanted*1.7)*dt);p.g.position.x+=dx/dist*step;p.g.position.z+=dz/dist*step;p.g.rotation.y=Math.atan2(dx,dz);}
+        if(dist<3.2 && (!driving || Math.abs(speed)<3)){
+          setWanted(0);speedingTime=0;cooldown=0;bustedEvent=true;
+          for(const unit of police){unit.g.position.set(unit.patrol.x,0,unit.patrol.z);unit.g.rotation.set(0,0,0);}
+          break;
+        }
       } else {
         const dx=p.patrol.x-p.g.position.x,dz=p.patrol.z-p.g.position.z;
         const dist=Math.hypot(dx,dz);
         if(dist>1){const step=Math.min(dist,2.2*dt);p.g.position.x+=dx/dist*step;p.g.position.z+=dz/dist*step;p.g.rotation.y=Math.atan2(dx,dz);}
       }
     }
+    if(bustedEvent && label) label.textContent='BUSTED • $100 FINE';
+    return bustedEvent;
   };
 }
