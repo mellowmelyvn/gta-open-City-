@@ -133,21 +133,27 @@ export function createGameplaySystems(THREE, scene) {
       taxiTime=Math.max(0,taxiTime-dt);taxiMarker.rotation.y+=dt*.8;taxiButton.textContent='FARE '+Math.ceil(taxiTime)+'s';
       const td=Math.hypot(player.position.x-taxiMarker.position.x,player.position.z-taxiMarker.position.z);
       const route=taxiRoutes[(taxiRouteIndex-1)%taxiRoutes.length];
-      if(taxiTime<=0){taxiActive=false;taxiMarker.visible=false;taxiButton.disabled=false;taxiButton.textContent='TAXI JOB';hint.textContent='Taxi passenger left — fare expired. You can accept another job.';}
-      else if(taxiStage===0&&!driving&&td<4.5){taxiStage=1;taxiMarker.position.set(route.dx,0,route.dz);hint.textContent='Passenger picked up — drive them to the gold destination marker';}
-      else if(taxiStage===1&&driving&&Math.hypot(actor.position.x-route.dx,actor.position.z-route.dz)<5){taxiActive=false;taxiStage=0;taxiMarker.visible=false;cash+=route.reward;save();taxiButton.disabled=false;taxiButton.textContent='TAXI JOB';hint.textContent='Taxi fare complete — earned 
+      if(taxiTime<=0){taxiActive=false;taxiStage=0;taxiMarker.visible=false;taxiButton.disabled=false;taxiButton.textContent='TAXI JOB';hint.textContent='Taxi fare expired — accept another job when ready.';}
+      else if(taxiStage===0&&!driving&&td<4.5){taxiStage=1;taxiMarker.position.set(route.dx,0,route.dz);hint.textContent='Passenger picked up — drive to the gold destination marker';}
+      else if(taxiStage===1&&driving&&Math.hypot(actor.position.x-route.dx,actor.position.z-route.dz)<5){taxiActive=false;taxiStage=0;taxiMarker.visible=false;cash+=route.reward;save();taxiButton.disabled=false;taxiButton.textContent='TAXI JOB';hint.textContent='Taxi fare complete — earned $'+route.reward;}
+    }
+    if(missionMarker.visible){
       missionMarker.rotation.y+=dt*.65;
       if(active){
         missionTimeLeft=Math.max(0,missionTimeLeft-dt);
         if(missionTimeLeft<=0){active=false;missionStage=0;missionMarker.visible=false;save();hint.textContent='Time expired — start the same job again to retry';}
-        else { const shown=Math.ceil(missionTimeLeft); if(shown!==lastShownMissionSecond){lastShownMissionSecond=shown;render();} }
+        else {const shown=Math.ceil(missionTimeLeft);if(shown!==lastShownMissionSecond){lastShownMissionSecond=shown;render();}}
       }
+      const m=missions[missionIndex];
       const distance=Math.hypot(actor.position.x-missionMarker.position.x,actor.position.z-missionMarker.position.z);
-      if(active && driving && distance<5){
-        active=false;missionStage=0;const reward=missions[missionIndex].reward;completed++;missionIndex++;cash+=reward;
+      const pickupDistance=Math.hypot(player.position.x-missionMarker.position.x,player.position.z-missionMarker.position.z);
+      if(active&&m.type==='pickup'&&missionStage===0&&!driving&&pickupDistance<4.5){
+        missionStage=1;missionMarker.position.set(m.x,0,m.z);hint.textContent='Cargo collected — enter a vehicle and deliver it to the new marker';
+      } else if(active&&driving&&distance<5&&(m.type!=='pickup'||missionStage===1)){
+        active=false;missionStage=0;const reward=m.reward;completed++;missionIndex++;cash+=reward;
         missionMarker.visible=false;save();
         hint.textContent='Mission complete! You earned $'+reward+(missionIndex>=missions.length?' — all current story jobs completed':' — next job unlocked');
-      } else if(active && distance<7 && !driving) hint.textContent='Get into a vehicle to complete this delivery';
+      } else if(active&&distance<7&&!driving&&m.type!=='pickup') hint.textContent='Get into a vehicle to complete this delivery';
     }
   }
   function spendCash(amount){
