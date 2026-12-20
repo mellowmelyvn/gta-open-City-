@@ -17,6 +17,8 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Traffic signals, shop fronts, petrol station and pedestrian crossing props
 - Main-road streetlights, district entrance signs and a landscaped roundabout
 - Expanded playable world with rural outskirts, forest belts, rolling hills, farm plots, a homestead, pond and dirt tracks
+- Public park with walking paths, benches and garden lights
+- Industrial estate with warehouses, loading bays, storage containers and a fenced yard
 - Police patrol cars and a basic wanted-level/pursuit prototype
 - Hospital, ambulance and fire-station props
 - Touch controls and mobile HUD
