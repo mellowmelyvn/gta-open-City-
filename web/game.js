@@ -38,13 +38,19 @@ function box(w,h,d,color,x,y,z,parent=scene){
 // Roads, lane markings and city blocks
 for(let i=-100;i<=100;i+=50){
  box(13,.12,220,0x30363b,i,.07,0); box(220,.12,13,0x30363b,0,.075,i);
- box(.18,.13,220,0xe4d9a0,i-6.2,.08,0); box(.18,.13,220,0xe4d9a0,i+6.2,.08,0);
- for(let p=-100;p<100;p+=12){box(.22,.14,4,0xe9e5d4,i,.09,p);box(4,.14,.22,0xe9e5d4,p,.09,i);}
+ for(const side of [-1,1]){
+  box(2.1,.22,220,0x9b9d98,i+side*8.05,.12,0);
+  box(220,.22,2.1,0x9b9d98,0,.12,i+side*8.05);
+  box(.22,.28,220,0xd4d0c4,i+side*6.65,.15,0);
+  box(220,.28,.22,0xd4d0c4,0,.15,i+side*6.65);
+ }
+ for(let p=-100;p<100;p+=12){box(.2,.145,5,0xf2edcf,i,.09,p);box(5,.145,.2,0xf2edcf,p,.09,i);}
 }
 const buildingColors=[0x9babb2,0xc5b39b,0x718b9c,0xb7a2a0,0x8d9c82,0x596b78];
 const buildingColliders = [];
 for(let x=-90;x<=90;x+=25) for(let z=-90;z<=90;z+=25){
  if(Math.abs(x%50)<10||Math.abs(z%50)<10) continue;
+ if(Math.hypot(x-25,z-25)<16) continue;
  const h=9+Math.random()*25,w=10+Math.random()*5,d=10+Math.random()*5;
  box(w,h,d,buildingColors[Math.floor(Math.random()*buildingColors.length)],x,h/2,z);
  buildingColliders.push({x,z,halfW:w/2,halfD:d/2});
@@ -61,10 +67,16 @@ for(let x=-90;x<=90;x+=25) for(let z=-90;z<=90;z+=25){
 for(let x=-85;x<=85;x+=25) for(let z=-85;z<=85;z+=25){
  if(Math.abs(x%50)<10||Math.abs(z%50)<10) continue;
  const treeX=x+8,treeZ=z+8;
- if(Math.abs(treeX-Math.round(treeX/50)*50)>13&&Math.abs(treeZ-Math.round(treeZ/50)*50)>13)box(.8,3,.8,0x65452b,treeX,1.5,treeZ);
- else continue;
- const crown=new THREE.Mesh(new THREE.SphereGeometry(2.3,10,8),new THREE.MeshStandardMaterial({color:0x286b43}));
- crown.position.set(x+8,4,z+8); crown.castShadow=true; scene.add(crown);
+ if(Math.hypot(treeX-25,treeZ-25)<19) continue;
+ if(Math.abs(treeX-Math.round(treeX/50)*50)>13&&Math.abs(treeZ-Math.round(treeZ/50)*50)>13){
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,3.2,8),new THREE.MeshStandardMaterial({color:0x65452b,roughness:1}));
+  trunk.position.set(treeX,1.6,treeZ);trunk.castShadow=true;scene.add(trunk);
+ }else continue;
+ const leafMaterial=new THREE.MeshStandardMaterial({color:[0x286b43,0x347c4a,0x477e43][Math.floor(Math.random()*3)],roughness:1});
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(2.45,14,11),leafMaterial);
+ crown.position.set(treeX,4.1,treeZ);crown.scale.set(1,1.12,.95);crown.castShadow=true;scene.add(crown);
+ const upper=new THREE.Mesh(new THREE.SphereGeometry(1.65,12,9),leafMaterial);
+ upper.position.set(treeX,5.3,treeZ);upper.castShadow=true;scene.add(upper);
 }
 
 // Character with articulated limbs for a simple walk cycle.
