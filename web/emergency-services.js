@@ -47,7 +47,7 @@ export function createEmergencyServices(THREE, scene, box) {
   }
   const smoke=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),new THREE.MeshBasicMaterial({color:0x55585b,transparent:true,opacity:.32}));
   smoke.position.y=4.1;fireSite.add(smoke);
-  let fireActive=true,fireState='idle',fireUnit=null,fireTimer=0,fireCooldown=0;
+  let fireActive=true,fireState='idle',fireUnit=null,fireTimer=0,fireCooldown=0,fireRespawnTimer=0;
   // Small emergency dispatch notice on HUD.
   const notice=document.getElementById('emergencyNotice');
   let noticeTimer=0, dispatchUnit=null, dispatchState='idle', dispatchCooldown=0, uptime=0;
@@ -67,6 +67,10 @@ export function createEmergencyServices(THREE, scene, box) {
     }
     dispatchCooldown=Math.max(0,dispatchCooldown-dt);
     fireCooldown=Math.max(0,fireCooldown-dt);
+    if(!fireActive && fireState==='idle' && fireRespawnTimer>0){
+      fireRespawnTimer=Math.max(0,fireRespawnTimer-dt);
+      if(fireRespawnTimer===0){fireActive=true;if(notice){notice.textContent='NEW FIRE REPORTED • INDUSTRIAL YARD';noticeTimer=6;}}
+    }
     if(fireActive){
       fireSite.visible=true;
       flames.forEach((flame,i)=>{flame.scale.y=.82+Math.sin(uptime+i*1.7)*.22;flame.rotation.y+=dt*(i%2?1:-1);});
@@ -82,7 +86,7 @@ export function createEmergencyServices(THREE, scene, box) {
     }else if(fireState==='returning' && fireUnit){
       const dx=fireUnit.home.x-fireUnit.g.position.x,dz=fireUnit.home.z-fireUnit.g.position.z,dist=Math.hypot(dx,dz);
       if(dist>2){const step=Math.min(dist,10*dt);fireUnit.g.position.x+=dx/dist*step;fireUnit.g.position.z+=dz/dist*step;fireUnit.g.rotation.y=Math.atan2(dx,dz);}
-      else{fireUnit=null;fireState='idle';}
+      else{fireUnit=null;fireState='idle';fireRespawnTimer=90;}
     }
     if(dispatchUnit){
       const target=dispatchState==='outbound'?actor.position:dispatchUnit.home;
