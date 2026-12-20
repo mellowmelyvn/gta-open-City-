@@ -74,7 +74,7 @@ export function createCityLife(THREE, scene, box) {
       hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);g.add(hub);
     }
     g.position.set(x,0,z);scene.add(g);
-    traffic.push({g,axis,direction,speed:3.1+Math.random()*1.2,wheels,brakes});
+    traffic.push({g,axis,direction,speed:3.1+Math.random()*1.2,wheels,brakes,busStops:direction>0?[-68,68]:[68,-68],stopIndex:0,dwell:0});
   }
   makeCityBus(-48,-88,'z',1,0x267b9a);
   makeCityBus(52,88,'z',-1,0xd4a52e);
@@ -127,8 +127,22 @@ export function createCityLife(THREE, scene, box) {
       const distance=(nextJunction-v)*t.direction;
       const green=t.axis==='z'?trafficClock<8:trafficClock>=10;
       const waiting=!green&&distance>0&&distance<8;
-      const amount=waiting?0:t.speed*t.direction*dt;
-      t.brakes.forEach(lamp=>{lamp.material.emissiveIntensity=waiting?2.1:.12;});
+      let busWaiting=false;
+      if(t.busStops) {
+        const stop=t.busStops[t.stopIndex];
+        const position=t.axis==='z'?t.g.position.z:t.g.position.x;
+        const stopDistance=(stop-position)*t.direction;
+        if(stopDistance<=1.8&&stopDistance>=-1.2&&t.dwell===0)t.dwell=3.5;
+        if(t.dwell>0) {
+          t.dwell=Math.max(0,t.dwell-dt);
+          busWaiting=true;
+          if(t.dwell===0)t.stopIndex=(t.stopIndex+1)%t.busStops.length;
+        } else if(stopDistance< -1.2) {
+          t.stopIndex=(t.stopIndex+1)%t.busStops.length;
+        }
+      }
+      const amount=waiting||busWaiting?0:t.speed*t.direction*dt;
+      t.brakes.forEach(lamp=>{lamp.material.emissiveIntensity=waiting||busWaiting?2.1:.12;});
       t.wheels.forEach(wheel=>{wheel.rotation.x+=amount*2.1;});
       if(t.axis==='z') t.g.position.z+=amount; else {t.g.position.x+=amount;t.g.rotation.y=Math.PI/2;}
       const moved=t.axis==='z'?t.g.position.z:t.g.position.x;
