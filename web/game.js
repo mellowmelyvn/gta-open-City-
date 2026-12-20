@@ -146,9 +146,11 @@ document.querySelectorAll('[data-key]').forEach(b=>{
  const k=b.dataset.key,down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};
  b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
 });
-document.getElementById('enterCar').addEventListener('click',()=>{
+const enterCarButton=document.getElementById('enterCar');
+enterCarButton.addEventListener('click',()=>{
  if(!driving&&player.position.distanceTo(car.position)>5){document.getElementById('hint').textContent='Move closer to the car to enter';return;}
  driving=!driving; if(driving)player.visible=false;else{player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(2,0,0));}
+ enterCarButton.textContent=driving?'EXIT CAR':'ENTER CAR';
  document.getElementById('hint').textContent=driving?'Driving mode — use the arrows':'Explore the city';
 });
 document.getElementById('jump').addEventListener('pointerdown',()=>{if(!driving&&player.position.y===0)jumpVelocity=6;});
@@ -187,6 +189,7 @@ function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-previous)/1000,.05);previous=now;
  const actor=driving?car:player;
+ if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
  const turn=(keys.left?1:0)-(keys.right?1:0);
  if(driving){
   const steering=THREE.MathUtils.clamp(Math.abs(speed)*3,0,1);
