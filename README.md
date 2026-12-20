@@ -16,6 +16,8 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Motorcycle-specific frame, tank, seat, handlebars, headlight, rotating wheels and steering lean
 - Optional synthesized engine sound with an on-screen sound toggle
 - Basic driving controls and wheel rotation
+- Persistent fuel level with fuel consumption while driving
+- Working petrol-station refuelling for $100 when the vehicle is stopped nearby
 - Context-aware enter/exit vehicle control that activates when the player is near the selected car
 - Simulated day/night cycle and automatic clear/cloudy/rain weather
 - Ambient traffic and pedestrian prototypes
