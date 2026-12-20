@@ -49,11 +49,29 @@ for(let x=-85;x<=85;x+=25) for(let z=-85;z<=85;z+=25){
  crown.position.set(x+8,4,z+8); crown.castShadow=true; scene.add(crown);
 }
 
-// Character
+// Character with articulated limbs for a simple walk cycle.
 const player=new THREE.Group(); scene.add(player);
-box(1,1.5,.65,0x1d344d,0,.95,0,player);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color:0xc58f69}));
-head.position.y=1.95; head.castShadow=true; player.add(head);
+const bodyMat=new THREE.MeshStandardMaterial({color:0x1d344d,roughness:.8});
+const skinMat=new THREE.MeshStandardMaterial({color:0xc58f69,roughness:.9});
+const trouserMat=new THREE.MeshStandardMaterial({color:0x202a35,roughness:.9});
+const torso=new THREE.Mesh(new THREE.BoxGeometry(.82,1.05,.48),bodyMat);
+torso.position.y=1.28;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12),skinMat);
+head.position.y=2.02;head.castShadow=true;player.add(head);
+const armPivots=[],legPivots=[];
+for(const side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.51,1.67,0);player.add(arm);
+ const upperArm=new THREE.Mesh(new THREE.BoxGeometry(.23,.72,.25),bodyMat);
+ upperArm.position.y=-.34;upperArm.castShadow=true;arm.add(upperArm);
+ const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),skinMat);
+ hand.position.y=-.73;arm.add(hand);armPivots.push(arm);
+ const leg=new THREE.Group();leg.position.set(side*.22,.78,0);player.add(leg);
+ const thigh=new THREE.Mesh(new THREE.BoxGeometry(.31,.78,.34),trouserMat);
+ thigh.position.y=-.38;thigh.castShadow=true;leg.add(thigh);
+ const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.48),new THREE.MeshStandardMaterial({color:0x111820}));
+ shoe.position.set(0,-.78,.08);leg.add(shoe);legPivots.push(leg);
+}
+let walkCycle=0;
 
 // Vehicle collection and garage
 const vehicleTypes=[
@@ -181,6 +199,11 @@ function animate(now){
   yaw+=turn*2.4*dt;
   const move=(keys.forward?1:0)-(keys.back?1:0);
   player.rotation.y=yaw;player.position.x+=Math.sin(yaw)*move*5*dt;player.position.z+=Math.cos(yaw)*move*5*dt;
+  walkCycle+=dt*(Math.abs(move)>0?10:2);
+  const stride=Math.abs(move)>0?Math.sin(walkCycle)*.62:Math.sin(walkCycle)*.035;
+  legPivots[0].rotation.x=stride;legPivots[1].rotation.x=-stride;
+  armPivots[0].rotation.x=-stride*.75;armPivots[1].rotation.x=stride*.75;
+  torso.position.y=1.28+(Math.abs(move)>0?Math.abs(Math.sin(walkCycle*2))*.045:0);
   jumpVelocity-=16*dt;player.position.y=Math.max(0,player.position.y+jumpVelocity*dt);if(player.position.y===0)jumpVelocity=0;
  }
  actor.position.x=THREE.MathUtils.clamp(actor.position.x,-118,118);
