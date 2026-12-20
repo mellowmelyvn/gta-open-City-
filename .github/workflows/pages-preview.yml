@@ -29,7 +29,7 @@ jobs:
       - name: Prepare browser build
         run: |
           mkdir -p dist
-          cp web/index.html web/style.css web/manifest.webmanifest web/icon.svg dist/
+          cp web/index.html web/style.css web/manifest.webmanifest web/icon.svg web/sw.js dist/
           sed 's#https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js#three#' web/game.js > web/.game-entry.tmp.js
           npx esbuild web/.game-entry.tmp.js --bundle --format=esm --minify --outfile=dist/game.js
           rm web/.game-entry.tmp.js
