@@ -131,7 +131,7 @@ export function createCityLife(THREE, scene, box) {
     people.push({p,alongX,direction:Math.random()<.5?-1:1,speed:.65+Math.random()*.55,side,roadLine,limbPivots,phase:Math.random()*Math.PI*2});
   }
   let trafficClock=0;
-  return function updateCityLife(dt, focus) {
+  function updateCityLife(dt, focus) {
     trafficClock=(trafficClock+dt)%18;
     for(const t of traffic) {
       const v=t.axis==='z'?t.g.position.z:t.g.position.x;
@@ -182,5 +182,15 @@ export function createCityLife(THREE, scene, box) {
       const swing=Math.sin(n.phase)*.48;
       n.limbPivots.forEach((limb,index)=>{limb.rotation.x=index%2===0?swing:-swing;});
     }
+  }
+  updateCityLife.findStoppedBus = function(focus, radius=7) {
+    let nearest=null, best=radius;
+    for(const bus of traffic) {
+      if(!bus.busStops || bus.dwell<=0) continue;
+      const distance=Math.hypot(bus.g.position.x-focus.x,bus.g.position.z-focus.z);
+      if(distance<best){best=distance;nearest=bus;}
+    }
+    return nearest;
   };
+  return updateCityLife;
 }
