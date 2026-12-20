@@ -23,9 +23,9 @@ jobs:
       - name: Create downloadable source package
         run: |
           mkdir -p release
-          cp -R web README.md release/
+          cp -R web scenes scripts README.md project.godot release/
           cd release
-          zip -r ../GTA-Open-City-Source.zip web README.md
+          zip -r ../GTA-Open-City-Source.zip web scenes scripts project.godot README.md
       - name: Upload source ZIP
         uses: actions/upload-artifact@v4
         with:
