@@ -34,13 +34,20 @@ export function createCityLife(THREE, scene, box) {
     p.position.set(x,0,z);scene.add(p);
     people.push({p,angle:Math.random()*Math.PI*2,speed:.45+Math.random()*.55,turn:0});
   }
+  let trafficClock=0;
   return function updateCityLife(dt, focus) {
+    trafficClock=(trafficClock+dt)%18;
     for(const t of traffic) {
-      const amount=t.speed*t.direction*dt;
-      if(t.axis==='z') t.g.position.z+=amount; else {t.g.position.x+=amount;t.g.rotation.y=Math.PI/2;}
       const v=t.axis==='z'?t.g.position.z:t.g.position.x;
-      if(v>112)t.g.position[t.axis==='z'?'z':'x']=-112;
-      if(v< -112)t.g.position[t.axis==='z'?'z':'x']=112;
+      const nextJunction=t.direction>0?Math.ceil((v+.001)/50)*50:Math.floor((v-.001)/50)*50;
+      const distance=(nextJunction-v)*t.direction;
+      const green=t.axis==='z'?trafficClock<8:trafficClock>=10;
+      const waiting=!green&&distance>0&&distance<8;
+      const amount=waiting?0:t.speed*t.direction*dt;
+      if(t.axis==='z') t.g.position.z+=amount; else {t.g.position.x+=amount;t.g.rotation.y=Math.PI/2;}
+      const moved=t.axis==='z'?t.g.position.z:t.g.position.x;
+      if(moved>112)t.g.position[t.axis==='z'?'z':'x']=-112;
+      if(moved< -112)t.g.position[t.axis==='z'?'z':'x']=112;
     }
     for(const n of people) {
       n.angle+= (Math.random()-.5)*.15;
