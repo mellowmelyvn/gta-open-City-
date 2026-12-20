@@ -44,3 +44,7 @@ This is an evolving prototype. The systems listed above are early implementation
 - Basic building collision: vehicles stop when they hit building footprints and the player loses health
 
 - Recovery option: when health reaches zero, the player can recover to 50% health; medkits are available again after recovery.
+
+
+### Story jobs
+The gameplay prototype now includes a three-stage delivery progression: First Delivery ($500), Market Supplies ($750), and Night Run ($1,000). Each job unlocks after the previous one is completed. Mission progress, delivery count, cash, property ownership, health, and medkit inventory are stored in the browser save data when local storage is available.
