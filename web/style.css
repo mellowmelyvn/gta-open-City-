@@ -56,3 +56,5 @@
 #busButton{background:#176b86;border:1px solid #9beaff;color:#fff;font-weight:800;border-radius:9px;padding:10px 13px}#busButton[hidden]{display:none!important}body.onBus #driveControls{display:none!important}body.onBus #joystick{opacity:.45;pointer-events:none}
 
 #hospitalButton{border:1px solid #8bdfff88;border-radius:7px;padding:8px;background:#17465b;color:white;font-size:10px;font-weight:800}#hospitalButton:disabled{opacity:.48}
+
+#emergencyCallButton{background:#9d2934;color:#fff;border:1px solid #ffb5bd;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:900}#emergencyCallButton:disabled{opacity:.55}
