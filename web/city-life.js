@@ -24,15 +24,20 @@ export function createCityLife(THREE, scene, box) {
     }
   }
   const skin=[0xb87954,0x9a6348,0xd09a72,0x70452f];
-  for(let i=0;i<18;i++) {
+  // Pedestrians spawn on pavements instead of in the middle of traffic lanes.
+  for(let i=0;i<24;i++) {
     const p=new THREE.Group();
     const shirt=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.65,3,7),new THREE.MeshStandardMaterial({color:[0x315c86,0x8d3c36,0x42704a,0xb2a16a][i%4]}));
     shirt.position.y=.7;p.add(shirt);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshStandardMaterial({color:skin[i%skin.length]}));
     head.position.y=1.25;p.add(head);
-    const x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;
+    const alongX=Math.random()<.5;
+    const roadLine=Math.round((Math.random()-.5)*4)*50;
+    const side=Math.random()<.5?-1:1;
+    const x=alongX?(Math.random()-.5)*210:roadLine+side*9;
+    const z=alongX?roadLine+side*9:(Math.random()-.5)*210;
     p.position.set(x,0,z);scene.add(p);
-    people.push({p,angle:Math.random()*Math.PI*2,speed:.45+Math.random()*.55,turn:0});
+    people.push({p,alongX,direction:Math.random()<.5?-1:1,speed:.65+Math.random()*.55,side,roadLine});
   }
   let trafficClock=0;
   return function updateCityLife(dt, focus) {
@@ -53,16 +58,19 @@ export function createCityLife(THREE, scene, box) {
       const dx=n.p.position.x-focus.x,dz=n.p.position.z-focus.z;
       const distance=Math.hypot(dx,dz);
       if(distance<5&&distance>.001){
-        n.angle=Math.atan2(dx,dz);
-        n.p.position.x+=Math.sin(n.angle)*2.8*dt;
-        n.p.position.z+=Math.cos(n.angle)*2.8*dt;
+        // Step sideways on the pavement to give the player room.
+        const awayX=dx/distance,awayZ=dz/distance;
+        n.p.position.x+=awayX*2.2*dt;
+        n.p.position.z+=awayZ*2.2*dt;
+      }else if(n.alongX){
+        n.p.position.x+=n.direction*n.speed*dt;
+        n.p.position.z+=(n.roadLine+n.side*9-n.p.position.z)*Math.min(1,dt*2);
       }else{
-        n.angle+=(Math.random()-.5)*.15;
-        n.p.position.x+=Math.sin(n.angle)*n.speed*dt;
-        n.p.position.z+=Math.cos(n.angle)*n.speed*dt;
+        n.p.position.z+=n.direction*n.speed*dt;
+        n.p.position.x+=(n.roadLine+n.side*9-n.p.position.x)*Math.min(1,dt*2);
       }
-      n.p.rotation.y=n.angle;
-      if(Math.abs(n.p.position.x)>112||Math.abs(n.p.position.z)>112)n.angle+=Math.PI;
+      if(n.p.position.x>108||n.p.position.x< -108||n.p.position.z>108||n.p.position.z< -108)n.direction*=-1;
+      n.p.rotation.y=n.alongX?(n.direction>0?Math.PI/2:-Math.PI/2):(n.direction>0?0:Math.PI);
     }
   };
 }
