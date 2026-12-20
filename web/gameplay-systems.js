@@ -2,23 +2,25 @@ export function createGameplaySystems(THREE, scene) {
   const saved = (() => { try { return JSON.parse(localStorage.getItem('openCitySave') || '{}'); } catch { return {}; } })();
   let cash = Number.isFinite(saved.cash) ? saved.cash : 1000;
   let completed = Number.isFinite(saved.deliveries) ? saved.deliveries : 0;
-  let missionIndex = Number.isFinite(saved.missionIndex) ? Math.max(0, Math.min(3, saved.missionIndex)) : 0;
   const missions = [
     { name: 'FIRST DELIVERY', x: -50, z: 50, reward: 500, instruction: 'Deliver the package to the blue marker' },
     { name: 'MARKET SUPPLIES', x: 75, z: 50, reward: 750, instruction: 'Take market supplies to the east-side marker' },
-    { name: 'NIGHT RUN', x: -75, z: -50, reward: 1000, instruction: 'Complete the final night-run delivery' }
+    { name: 'NIGHT RUN', x: -75, z: -50, reward: 1000, instruction: 'Complete the night-run delivery' },
+    { name: 'INDUSTRIAL CONTRACT', x: 125, z: 75, reward: 1250, instruction: 'Deliver urgent cargo to the industrial district' },
+    { name: 'FARM SUPPLY RUN', x: 155, z: -125, reward: 1500, instruction: 'Take farm supplies to the countryside marker' },
+    { name: 'HIGHLAND EXPRESS', x: -155, z: 145, reward: 2000, instruction: 'Complete the final highland delivery contract' }
   ];
+  let missionIndex = Number.isFinite(saved.missionIndex) ? Math.max(0, Math.min(missions.length, saved.missionIndex)) : 0;
   let ownsSafehouse = saved.ownsSafehouse === true;
   let health = Number.isFinite(saved.health) ? Math.max(0, Math.min(100, saved.health)) : 100;
   let medkits = Number.isFinite(saved.medkits) ? Math.max(0, saved.medkits) : 0;
   const collected = new Set(Array.isArray(saved.collectedMedkitIds) ? saved.collectedMedkitIds : []);
-  let active = false, nearSafehouse = false, damageCooldown = 0;
+  let active = false, nearSafehouse = false, damageCooldown = 0, nearHospital = false;
   const el = id => document.getElementById(id);
   const cashEl=el('cash'), objectiveEl=el('objective'), missionButton=el('missionAction'), hint=el('hint');
   const propertyStatus=el('propertyStatus'), propertyButton=el('propertyButton');
   const healthFill=el('healthFill'), healthText=el('healthText'), inventoryText=el('inventoryText');
   const healButton=el('healButton'), recoverButton=el('recoverButton'), hospitalButton=el('hospitalButton');
-  let nearHospital=false;
 
   function render() {
     cashEl.textContent = '$' + cash.toLocaleString('en-US');
@@ -88,7 +90,10 @@ export function createGameplaySystems(THREE, scene) {
   hospitalButton.addEventListener('click',()=>{
     if(!nearHospital){hint.textContent='Go to the hospital entrance for treatment';return;}
     const cost=health<=0?300:200;
-    if(cash<cost){hint.textContent='Hospital treatment costs 
+    if(cash<cost){hint.textContent='Hospital treatment costs $'+cost;return;}
+    cash-=cost; health=health<=0?60:100; save();
+    hint.textContent=health===60?'Hospital revived you and restored 60% health':'Hospital treatment complete — health fully restored';
+  });
   if(ownsSafehouse){propertyStatus.textContent='SAFEHOUSE OWNED';propertyButton.textContent='PURCHASED';propertyButton.disabled=true;}
   render(); save();
 
@@ -108,57 +113,6 @@ export function createGameplaySystems(THREE, scene) {
     nearHospital=!driving && Math.hypot(player.position.x+78,player.position.z+42)<15;
     hospitalButton.disabled=!nearHospital;
     hospitalButton.textContent=nearHospital?(health<=0?'REVIVE $300':'TREAT $200'):'HOSPITAL';
-    if(propertyMarker.visible){
-      propertyMarker.rotation.y+=dt*.8;
-      nearSafehouse=Math.hypot(actor.position.x-50,actor.position.z+42)<9;
-      propertyStatus.textContent=nearSafehouse?'SAFEHOUSE • $700':'PROPERTY • FIND THE GOLD MARKER';
-      propertyButton.disabled=!nearSafehouse;propertyButton.textContent=nearSafehouse?'BUY SAFEHOUSE':'TOO FAR AWAY';
-    } else nearSafehouse=false;
-    if(missionMarker.visible){
-      missionMarker.rotation.y+=dt*.65;
-      const distance=Math.hypot(actor.position.x-missionMarker.position.x,actor.position.z-missionMarker.position.z);
-      if(active && driving && distance<5){
-        active=false;const reward=missions[missionIndex].reward;completed++;missionIndex++;cash+=reward;
-        missionMarker.visible=false;save();
-        hint.textContent='Mission complete! You earned $'+reward+(missionIndex>=missions.length?' — all current story jobs completed':' — next job unlocked');
-      } else if(active && distance<7 && !driving) hint.textContent='Get into a vehicle to complete this delivery';
-    }
-  }
-  function spendCash(amount){
-    const cost=Math.max(0,Number(amount)||0);
-    if(cash<cost)return false;
-    cash-=cost;save();return true;
-  }
-  function buyFood(){
-    if(health<=0||health>=100||cash<50)return false;
-    cash-=50;health=Math.min(100,health+25);save();return true;
-  }
-  function buyMedkit(){
-    if(cash<150)return false;
-    cash-=150;medkits++;save();return true;
-  }
-  return {update,damage,getCash:()=>cash,spendCash,buyFood,buyMedkit};
-}
-+cost;return;}
-    cash-=cost;health=health<=0?60:100;save();
-    hint.textContent=health===60?'Hospital revived you and restored 60% health':'Hospital treatment complete — health fully restored';
-  });
-  if(ownsSafehouse){propertyStatus.textContent='SAFEHOUSE OWNED';propertyButton.textContent='PURCHASED';propertyButton.disabled=true;}
-  render(); save();
-
-  function damage(amount,reason='Impact'){
-    if(damageCooldown>0 || health<=0) return false;
-    health=Math.max(0,health-Math.max(0,amount)); damageCooldown=1.15; save();
-    hint.textContent=health<=0?'You are critically injured — use RECOVER':reason+' • health reduced'; return true;
-  }
-  function update(dt,actor,driving,player){
-    damageCooldown=Math.max(0,damageCooldown-dt);
-    if(!driving) for(const p of pickups){
-      if(p.taken) continue; p.mesh.rotation.y+=dt*1.2;
-      if(Math.hypot(player.position.x-p.mesh.position.x,player.position.z-p.mesh.position.z)<2.4){
-        p.taken=true;p.mesh.visible=false;collected.add(p.id);medkits++;save();hint.textContent='Medkit collected — tap HEAL';
-      }
-    }
     if(propertyMarker.visible){
       propertyMarker.rotation.y+=dt*.8;
       nearSafehouse=Math.hypot(actor.position.x-50,actor.position.z+42)<9;
