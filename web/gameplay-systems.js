@@ -116,5 +116,10 @@ export function createGameplaySystems(THREE, scene) {
       } else if(active && distance<7 && !driving) hint.textContent='Get into a vehicle to complete this delivery';
     }
   }
-  return {update,damage,getCash:()=>cash};
+  function spendCash(amount){
+    const cost=Math.max(0,Number(amount)||0);
+    if(cash<cost)return false;
+    cash-=cost;save();return true;
+  }
+  return {update,damage,getCash:()=>cash,spendCash};
 }
