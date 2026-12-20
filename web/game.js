@@ -63,6 +63,21 @@ for(let x=-90;x<=90;x+=25) for(let z=-90;z<=90;z+=25){
    const pane=new THREE.Mesh(new THREE.BoxGeometry(1.85,1.65,.13),glass);pane.position.set(x+wx,y,z+side*(d/2+.015));pane.castShadow=false;scene.add(pane);
   }
  }
+ // Ground-floor entrance, canopy and rooftop utility details.
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.55,.12),new THREE.MeshStandardMaterial({color:0x26343a,metalness:.35,roughness:.4}));
+ door.position.set(x,1.28,z+d/2+.08);scene.add(door);
+ const doorGlass=new THREE.Mesh(new THREE.BoxGeometry(.72,1.45,.035),new THREE.MeshStandardMaterial({color:0x6ca8bd,metalness:.25,roughness:.2,emissive:0x102b38,emissiveIntensity:.2}));
+ doorGlass.position.set(x,1.55,z+d/2+.16);scene.add(doorGlass);
+ const canopy=new THREE.Mesh(new THREE.BoxGeometry(3.2,.16,1.05),new THREE.MeshStandardMaterial({color:0x566b75,metalness:.3,roughness:.5}));
+ canopy.position.set(x,2.85,z+d/2+.48);scene.add(canopy);
+ const entryLamp=new THREE.PointLight(0xffd59a,.35,7,2);
+ entryLamp.position.set(x,3.15,z+d/2+.7);scene.add(entryLamp);
+ if(h>20){
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,1.7,12),new THREE.MeshStandardMaterial({color:0x657b83,metalness:.25,roughness:.65}));
+  tank.position.set(x+w*.22,h+.85,z-d*.18);scene.add(tank);
+  const aerial=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.5,6),new THREE.MeshStandardMaterial({color:0x515b60,metalness:.7}));
+  aerial.position.set(x-w*.25,h+1.25,z+d*.18);scene.add(aerial);
+ }
 }
 for(let x=-85;x<=85;x+=25) for(let z=-85;z<=85;z+=25){
  if(Math.abs(x%50)<10||Math.abs(z%50)<10) continue;
