@@ -367,6 +367,13 @@ createCountryside(THREE, scene, box);
 createCityDistricts(THREE, scene, box);
 const updatePolice = createPoliceSystem(THREE, scene, box);
 const updateEmergency = createEmergencyServices(THREE, scene, box);
+const emergencyCallButton=document.getElementById('emergencyCallButton');
+emergencyCallButton.addEventListener('click',()=>{
+ if(updateEmergency.dispatchAmbulance(actorForEmergency())){emergencyCallButton.disabled=true;emergencyCallButton.textContent='AMBULANCE SENT';setTimeout(()=>{emergencyCallButton.disabled=false;emergencyCallButton.textContent='CALL AMBULANCE';},30000);}
+ else document.getElementById('hint').textContent='Ambulance dispatch is cooling down or already active';
+});
+function actorForEmergency(){return ridingBus?ridingBus.g:(driving?car:player);}
+
 const gameplay = createGameplaySystems(THREE, scene);
 const miniMap = document.getElementById('miniMap');
 const mapContext = miniMap.getContext('2d');
