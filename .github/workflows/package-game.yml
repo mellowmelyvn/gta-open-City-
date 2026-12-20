@@ -14,8 +14,17 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install pinned build dependencies
+        run: npm install
+      - name: Verify the production browser bundle
+        run: npm run build:web
       - name: Check JavaScript syntax
         run: |
+          node --check scripts/build-web.mjs
           node --input-type=module --check < web/game.js
           for file in web/*.js; do
             node --input-type=module --check < "$file"
@@ -23,9 +32,9 @@ jobs:
       - name: Create downloadable source package
         run: |
           mkdir -p release
-          cp -R web scenes scripts README.md project.godot package.json capacitor.config.json .github release/
+          cp -R web scenes scripts dist README.md project.godot package.json capacitor.config.json .github release/
           cd release
-          zip -r ../GTA-Open-City-Source.zip web scenes scripts project.godot package.json capacitor.config.json .github README.md
+          zip -r ../GTA-Open-City-Source.zip web scenes scripts dist project.godot package.json capacitor.config.json .github README.md
       - name: Upload source ZIP
         uses: actions/upload-artifact@v4
         with:
