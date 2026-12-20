@@ -74,7 +74,7 @@ export function createCityServices(THREE, scene, box) {
   }
   const fuelSign=box(5,2.5,.3,0xc62f2f,fx,7.2,fz-7.8);
   // Public transport stops and street furniture along the main pavements.
-  const stopLocations=[[-9,-68,0],[59,68,Math.PI],[68,-9,Math.PI/2],[-68,59,-Math.PI/2]];
+  const stopLocations=[[-48,-68,0],[52,68,Math.PI],[-68,48,Math.PI/2],[68,-52,-Math.PI/2]];
   for(const [sx,sz,rot] of stopLocations) {
     const shelter=new THREE.Group();
     const frame=new THREE.MeshStandardMaterial({color:0x263b43,metalness:.55,roughness:.4});
