@@ -233,7 +233,8 @@ function animate(now){
  }else{
   yaw+=turn*2.4*dt;
   const move=(keys.forward?1:0)-(keys.back?1:0);
-  player.rotation.y=yaw;const walkSpeed=keys.sprint?8.5:5;\n  player.position.x+=Math.sin(yaw)*move*walkSpeed*dt;player.position.z+=Math.cos(yaw)*move*walkSpeed*dt;
+  player.rotation.y=yaw;const walkSpeed=keys.sprint?8.5:5;
+  player.position.x+=Math.sin(yaw)*move*walkSpeed*dt;player.position.z+=Math.cos(yaw)*move*walkSpeed*dt;
   walkCycle+=dt*(Math.abs(move)>0?(keys.sprint?15:10):2);
   const stride=Math.abs(move)>0?Math.sin(walkCycle)*(keys.sprint?.82:.62):Math.sin(walkCycle)*.035;
   legPivots[0].rotation.x=stride;legPivots[1].rotation.x=-stride;
