@@ -195,7 +195,7 @@ const gameplay = createGameplaySystems(THREE, scene);
 const miniMap = document.getElementById('miniMap');
 const mapContext = miniMap.getContext('2d');
 function drawMiniMap(actor) {
- const ctx=mapContext, size=miniMap.width, center=size/2, scale=size/240;
+ const ctx=mapContext, size=miniMap.width, center=size/2, scale=size/520;
  ctx.clearRect(0,0,size,size);
  ctx.save();
  ctx.beginPath();ctx.arc(center,center,center-2,0,Math.PI*2);ctx.clip();
