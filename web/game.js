@@ -190,6 +190,27 @@ document.querySelectorAll('[data-key]').forEach(b=>{
  const k=b.dataset.key,down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};
  b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
 });
+let audioContext=null,engineOscillator=null,engineGain=null,soundEnabled=false;
+const soundButton=document.getElementById('soundButton');
+soundButton.addEventListener('click',async()=>{
+ soundEnabled=!soundEnabled;
+ if(soundEnabled){
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine){soundEnabled=false;document.getElementById('hint').textContent='Game audio is not supported on this browser';return;}
+  if(!audioContext){
+   audioContext=new AudioEngine();
+   engineOscillator=audioContext.createOscillator();
+   const filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.frequency.value=520;
+   engineGain=audioContext.createGain();engineGain.gain.value=0;
+   engineOscillator.type='sawtooth';engineOscillator.frequency.value=55;
+   engineOscillator.connect(filter);filter.connect(engineGain);engineGain.connect(audioContext.destination);engineOscillator.start();
+  }
+  await audioContext.resume();soundButton.textContent='SOUND ON';soundButton.setAttribute('aria-pressed','true');
+ }else{
+  if(engineGain)engineGain.gain.setTargetAtTime(0,audioContext.currentTime,.08);
+  soundButton.textContent='SOUND OFF';soundButton.setAttribute('aria-pressed','false');
+ }
+});
 const sprintButton=document.getElementById('sprint');
 sprintButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.sprint=true;sprintButton.setAttribute('aria-pressed','true');});
 for(const eventName of ['pointerup','pointerleave','pointercancel']) sprintButton.addEventListener(eventName,()=>{keys.sprint=false;sprintButton.setAttribute('aria-pressed','false');});
@@ -239,6 +260,7 @@ function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-previous)/1000,.05);previous=now;
  const actor=driving?car:player;
+ if(soundEnabled&&engineOscillator&&audioContext){const rev=driving?Math.abs(speed):0;engineOscillator.frequency.setTargetAtTime(48+rev*8,audioContext.currentTime,.08);engineGain.gain.setTargetAtTime(driving?.035:0,audioContext.currentTime,.12);}
  document.getElementById('speedometer').textContent=(driving?Math.round(Math.abs(speed)*7):0)+' KM/H';
  const previousActorPosition = actor.position.clone();
  if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
