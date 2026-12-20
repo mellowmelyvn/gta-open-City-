@@ -34,5 +34,6 @@
   <section id="garagePanel" aria-hidden="true"><div class="garage-card"><h2>CITY GARAGE</h2><p>Choose your vehicle</p><div id="vehicleChoices"></div><button id="closeGarage">CLOSE</button></div></section>
   <section id="shopPanel" aria-hidden="true"><div class="shop-card"><h2>CITY MARKET</h2><p>Buy supplies using your saved cash.</p><div class="shop-item"><div><strong>Food</strong><small>Restore 25 health</small></div><button id="buyFood">$50</button></div><div class="shop-item"><div><strong>Medkit</strong><small>Add one healing kit</small></div><button id="buyMedkit">$150</button></div><button id="closeShop">CLOSE SHOP</button></div></section>
   <script type="module" src="game.js"></script>
+  <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));</script>
 </body>
 </html>
