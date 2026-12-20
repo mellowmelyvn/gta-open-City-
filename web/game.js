@@ -64,6 +64,23 @@ const surfaceMaterials={
 };
 const sun = new THREE.DirectionalLight(0xffffff,2.0);
 sun.position.set(-45,75,35); sun.castShadow=true; sun.shadow.mapSize.set(isMobileDevice?1024:2048,isMobileDevice?1024:2048); sun.shadow.camera.left=-100; sun.shadow.camera.right=100; sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100; sun.shadow.bias=-0.00025; scene.add(sun);
+let highGraphics=false;
+const graphicsButton=document.getElementById('graphicsButton');
+if(graphicsButton){
+ graphicsButton.addEventListener('click',()=>{
+  highGraphics=!highGraphics;
+  const pixelCap=isMobileDevice?(highGraphics?1.7:1.25):(highGraphics?2:1.75);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));
+  renderer.setSize(innerWidth,innerHeight);
+  sun.shadow.map?.dispose();sun.shadow.map=null;
+  const shadowSize=highGraphics?2048:(isMobileDevice?1024:2048);
+  sun.shadow.mapSize.set(shadowSize,shadowSize);
+  renderer.shadowMap.needsUpdate=true;
+  graphicsButton.textContent=highGraphics?'HD: ON':'HD: OFF';
+  graphicsButton.setAttribute('aria-pressed',String(highGraphics));
+  document.getElementById('hint').textContent=highGraphics?'High graphics enabled — may use more battery':'Balanced graphics enabled';
+ });
+}
 const ambient = new THREE.HemisphereLight(0xc6e4ff,0x555d49,1.0); scene.add(ambient);
 
 surfaceMaps.grass.repeat.set(38,38);
