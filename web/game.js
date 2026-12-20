@@ -271,6 +271,23 @@ refuelButton.addEventListener('click',()=>{
  document.getElementById('hint').textContent='Tank refilled — $100 paid';
 });
 renderFuel();
+const shopButton=document.getElementById('shopButton');
+const shopPanel=document.getElementById('shopPanel');
+const closeShopButton=document.getElementById('closeShop');
+let nearShop=false;
+shopButton.addEventListener('click',()=>{
+ if(driving||!nearShop){document.getElementById('hint').textContent='Walk closer to a shop to buy supplies';return;}
+ shopPanel.classList.add('open');shopPanel.setAttribute('aria-hidden','false');
+});
+closeShopButton.addEventListener('click',()=>{shopPanel.classList.remove('open');shopPanel.setAttribute('aria-hidden','true');});
+document.getElementById('buyFood').addEventListener('click',()=>{
+ const result=gameplay.buyFood();
+ document.getElementById('hint').textContent=result?'Food purchased — health restored by 25':'Need $50 and some missing health to buy food';
+});
+document.getElementById('buyMedkit').addEventListener('click',()=>{
+ const result=gameplay.buyMedkit();
+ document.getElementById('hint').textContent=result?'Medkit purchased — added to inventory':'You need $150 to buy a medkit';
+});
 let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
@@ -279,6 +296,12 @@ function animate(now){
  if(soundEnabled&&engineOscillator&&audioContext){const rev=driving?Math.abs(speed):0;engineOscillator.frequency.setTargetAtTime(48+rev*8,audioContext.currentTime,.08);engineGain.gain.setTargetAtTime(driving ? .035 : 0,audioContext.currentTime,.12);}
  document.getElementById('speedometer').textContent=(driving?Math.round(Math.abs(speed)*7):0)+' KM/H';
  refuelButton.disabled=!driving||Math.hypot(car.position.x-75,car.position.z+25)>=15||Math.abs(speed)>1||fuel>=100;
+ const shopLocations=[[-35,-35],[35,35],[-35,35]];
+ nearShop=!driving&&shopLocations.some(([x,z])=>Math.hypot(player.position.x-x,player.position.z-z)<12);
+ shopButton.disabled=!nearShop;
+ shopButton.textContent=nearShop?'OPEN SHOP':'SHOP';
+ if(!nearShop&&shopPanel.classList.contains('open')){shopPanel.classList.remove('open');shopPanel.setAttribute('aria-hidden','true');}
+
  const previousActorPosition = actor.position.clone();
  if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
  const turn=(keys.left?1:0)-(keys.right?1:0);
