@@ -62,7 +62,26 @@ const trouserMat=new THREE.MeshStandardMaterial({color:0x202a35,roughness:.9});
 const torso=new THREE.Mesh(new THREE.BoxGeometry(.82,1.05,.48),bodyMat);
 torso.position.y=1.28;torso.castShadow=true;player.add(torso);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12),skinMat);
+
 head.position.y=2.02;head.castShadow=true;player.add(head);
+// Character detail pass: hair, eyes, nose, jacket trim, belt and shoe soles.
+const hairMat=new THREE.MeshStandardMaterial({color:0x17191b,roughness:1});
+const darkMat=new THREE.MeshStandardMaterial({color:0x17212a,roughness:.9});
+const trimMat=new THREE.MeshStandardMaterial({color:0x4c91ad,roughness:.8});
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.315,14,8,0,Math.PI*2,0,Math.PI*.52),hairMat);
+hair.position.set(0,2.13,-.015);player.add(hair);
+for(const side of [-1,1]){
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),darkMat);
+ eye.position.set(side*.105,2.045,.276);player.add(eye);
+}
+const nose=new THREE.Mesh(new THREE.BoxGeometry(.075,.09,.09),skinMat);
+nose.position.set(0,1.99,.305);player.add(nose);
+const jacketFront=new THREE.Mesh(new THREE.BoxGeometry(.12,.78,.035),trimMat);
+jacketFront.position.set(0,1.29,.25);player.add(jacketFront);
+const belt=new THREE.Mesh(new THREE.BoxGeometry(.84,.12,.5),darkMat);
+belt.position.set(0,.88,0);player.add(belt);
+const shoeDetails=[];
+
 const armPivots=[],legPivots=[];
 for(const side of [-1,1]){
  const arm=new THREE.Group();arm.position.set(side*.51,1.67,0);player.add(arm);
@@ -146,11 +165,14 @@ function updateRain(dt,focus){
 }
 
 let driving=false,yaw=0,speed=0,gameTime=8,jumpVelocity=0;
-const keys={forward:false,back:false,left:false,right:false};
+const keys={forward:false,back:false,left:false,right:false,sprint:false};
 document.querySelectorAll('[data-key]').forEach(b=>{
  const k=b.dataset.key,down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};
  b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
 });
+const sprintButton=document.getElementById('sprint');
+sprintButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.sprint=true;sprintButton.setAttribute('aria-pressed','true');});
+for(const eventName of ['pointerup','pointerleave','pointercancel']) sprintButton.addEventListener(eventName,()=>{keys.sprint=false;sprintButton.setAttribute('aria-pressed','false');});
 const enterCarButton=document.getElementById('enterCar');
 enterCarButton.addEventListener('click',()=>{
  if(!driving&&player.position.distanceTo(car.position)>5){document.getElementById('hint').textContent='Move closer to the car to enter';return;}
@@ -159,8 +181,8 @@ enterCarButton.addEventListener('click',()=>{
  document.getElementById('hint').textContent=driving?'Driving mode — use the arrows':'Explore the city';
 });
 document.getElementById('jump').addEventListener('pointerdown',()=>{if(!driving&&player.position.y===0)jumpVelocity=6;});
-addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=true;if(e.key==='s'||e.key==='ArrowDown')keys.back=true;if(e.key==='a'||e.key==='ArrowLeft')keys.left=true;if(e.key==='d'||e.key==='ArrowRight')keys.right=true;});
-addEventListener('keyup',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=false;if(e.key==='s'||e.key==='ArrowDown')keys.back=false;if(e.key==='a'||e.key==='ArrowLeft')keys.left=false;if(e.key==='d'||e.key==='ArrowRight')keys.right=false;});
+addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=true;if(e.key==='s'||e.key==='ArrowDown')keys.back=true;if(e.key==='a'||e.key==='ArrowLeft')keys.left=true;if(e.key==='d'||e.key==='ArrowRight')keys.right=true;if(e.key==='Shift')keys.sprint=true;});
+addEventListener('keyup',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=false;if(e.key==='s'||e.key==='ArrowDown')keys.back=false;if(e.key==='a'||e.key==='ArrowLeft')keys.left=false;if(e.key==='d'||e.key==='ArrowRight')keys.right=false;if(e.key==='Shift')keys.sprint=false;});
 
 const updateCityLife = createCityLife(THREE, scene, box);
 const updateCityServices = createCityServices(THREE, scene, box);
@@ -210,9 +232,9 @@ function animate(now){
  }else{
   yaw+=turn*2.4*dt;
   const move=(keys.forward?1:0)-(keys.back?1:0);
-  player.rotation.y=yaw;player.position.x+=Math.sin(yaw)*move*5*dt;player.position.z+=Math.cos(yaw)*move*5*dt;
-  walkCycle+=dt*(Math.abs(move)>0?10:2);
-  const stride=Math.abs(move)>0?Math.sin(walkCycle)*.62:Math.sin(walkCycle)*.035;
+  player.rotation.y=yaw;const walkSpeed=keys.sprint?8.5:5;\n  player.position.x+=Math.sin(yaw)*move*walkSpeed*dt;player.position.z+=Math.cos(yaw)*move*walkSpeed*dt;
+  walkCycle+=dt*(Math.abs(move)>0?(keys.sprint?15:10):2);
+  const stride=Math.abs(move)>0?Math.sin(walkCycle)*(keys.sprint?.82:.62):Math.sin(walkCycle)*.035;
   legPivots[0].rotation.x=stride;legPivots[1].rotation.x=-stride;
   armPivots[0].rotation.x=-stride*.75;armPivots[1].rotation.x=stride*.75;
   torso.position.y=1.28+(Math.abs(move)>0?Math.abs(Math.sin(walkCycle*2))*.045:0);
