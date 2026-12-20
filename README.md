@@ -9,6 +9,8 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 ## Current prototype systems
 - 3D city grid, roads, buildings, trees and follow camera
 - Third-person player model with articulated arms and legs, a basic walking animation and jump
+- Added character face and clothing details plus a mobile sprint control
+- HUD speedometer displays the current vehicle speed
 - Selectable vehicle garage with four prototype vehicles
 - Basic driving controls and wheel rotation
 - Context-aware enter/exit vehicle control that activates when the player is near the selected car
