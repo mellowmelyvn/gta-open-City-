@@ -195,12 +195,41 @@ function buildVehicle(spec){
   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(spec.type==='offroad'?.44:.38,spec.type==='offroad'?.44:.38,.24,16),new THREE.MeshStandardMaterial({color:0x17191b}));
   wheel.rotation.z=Math.PI/2;wheel.position.set(x,-.27,z);group.add(wheel);wheelSet.push(wheel);
  }
+ const rubber=new THREE.MeshStandardMaterial({color:0x111315,roughness:.94});
+ const alloy=new THREE.MeshStandardMaterial({color:0xb9c2c7,metalness:.82,roughness:.24});
+ const darkGlass=new THREE.MeshStandardMaterial({color:0x315365,metalness:.42,roughness:.18,transparent:true,opacity:.82});
+ const chrome=new THREE.MeshStandardMaterial({color:0x9ca8ad,metalness:.8,roughness:.22});
+ for(const x of [-width*.48,width*.48]) for(const z of [-1.28,1.28]){
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.255,16),alloy);rim.rotation.z=Math.PI/2;rim.position.set(x,-.27,z);group.add(rim);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.27,12),chrome);hub.rotation.z=Math.PI/2;hub.position.set(x,-.27,z);group.add(hub);
+ }
+ // Front grille, bumpers and rear exhaust give each car a more finished silhouette.
+ const grille=new THREE.Mesh(new THREE.BoxGeometry(.82,.25,.08),new THREE.MeshStandardMaterial({color:0x10191e,metalness:.25,roughness:.55}));
+ grille.position.set(0,-.02,2.045);group.add(grille);
+ for(let x of [-.78,.78]){
+  const bumper=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.22),chrome);bumper.position.set(x,-.25,2.02);group.add(bumper);
+  const rearBumper=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.22),chrome);rearBumper.position.set(x,-.25,-2.02);group.add(rearBumper);
+  const mirror=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.25),spec.type==='sport'?paintMirror():chrome);
+  mirror.position.set(x*1.12,.86,.55);group.add(mirror);
+ }
+ function paintMirror(){return new THREE.MeshStandardMaterial({color:spec.color,metalness:.35,roughness:.35});}
+ // Windscreen and rear glass overlays.
+ const windshield=new THREE.Mesh(new THREE.BoxGeometry(width*.72,.43,.035),darkGlass);
+ windshield.position.set(0,.99,.48);windshield.rotation.x=-.16;group.add(windshield);
+ const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(width*.68,.38,.035),darkGlass);
+ rearGlass.position.set(0,.99,-.78);rearGlass.rotation.x=.16;group.add(rearGlass);
  for(const x of [-.68,.68]){
   const lens=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.08),new THREE.MeshStandardMaterial({color:0xfff0c2,emissive:0x55401b,emissiveIntensity:.35}));
   lens.position.set(x,.28,2.02);group.add(lens);
   const beam=new THREE.PointLight(0xffe6b2,0,30,2);beam.position.set(x,.38,2.08);group.add(beam);headlights.push(beam);
   const rear=new THREE.Mesh(new THREE.BoxGeometry(.38,.18,.08),new THREE.MeshStandardMaterial({color:0x9b1717,emissive:0x250000}));
   rear.position.set(x,.32,-2.02);group.add(rear);brakeLamps.push(rear);
+ }
+ // Roof rails on utility vehicles.
+ if(spec.type==='suv'||spec.type==='offroad'){
+  for(const x of [-.82,.82]){
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(.07,.09,2.55),chrome);rail.position.set(x,1.04,-.12);group.add(rail);
+  }
  }
  return {group,wheels:wheelSet,headlights,brakeLamps};
 }
