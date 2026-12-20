@@ -219,6 +219,7 @@ function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-previous)/1000,.05);previous=now;
  const actor=driving?car:player;
+ document.getElementById('speedometer').textContent=(driving?Math.round(Math.abs(speed)*7):0)+' KM/H';
  const previousActorPosition = actor.position.clone();
  if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
  const turn=(keys.left?1:0)-(keys.right?1:0);
