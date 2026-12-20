@@ -17,3 +17,5 @@
 #statusPanel{position:fixed;top:108px;left:12px;z-index:2;display:flex;flex-direction:column;gap:6px;width:min(190px,43vw);padding:10px;background:#07131bdc;border:1px solid #8de3a477;border-radius:10px;pointer-events:auto}#healthText,#inventoryText{font-size:10px;font-weight:800;letter-spacing:.5px}.healthTrack{height:7px;background:#4b2525;border-radius:8px;overflow:hidden}.healthTrack span{display:block;height:100%;width:100%;background:#55dc86;transition:width .2s}#healButton{border:1px solid #8de3a477;border-radius:7px;padding:8px;background:#174b35;color:white;font-size:10px;font-weight:800}
 
 #miniMap{position:fixed;right:12px;top:160px;width:clamp(104px,27vw,150px);height:auto;aspect-ratio:1;border:1px solid #72dfff99;border-radius:50%;background:#07131bdc;box-shadow:0 4px 18px #0008;pointer-events:none;z-index:1}
+
+#statusPanel button{pointer-events:auto;margin:5px 5px 0 0;padding:7px 12px;border:1px solid #ffffff55;border-radius:7px;background:#17465b;color:white;font-weight:bold}#statusPanel button:disabled{opacity:.45}#recoverButton{background:#8b3c32}
