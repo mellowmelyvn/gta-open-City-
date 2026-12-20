@@ -8,7 +8,7 @@ export function createCityDistricts(THREE, scene, box) {
 
   // Public green space on the north-eastern edge of the built-up area.
   const park = new THREE.Mesh(new THREE.BoxGeometry(42, 0.18, 34), grass);
-  park.position.set(145, 0.12, 55);
+  park.position.set(-150, 0.12, 55);
   park.receiveShadow = true;
   scene.add(park);
 
@@ -18,14 +18,14 @@ export function createCityDistricts(THREE, scene, box) {
       new THREE.BoxGeometry(2.4, 0.08, 34 - i * 2.2),
       concrete
     );
-    path.position.set(127 + i * 5.8, 0.23, 55);
+    path.position.set(-168 + i * 5.8, 0.23, 55);
     path.rotation.y = (i - 3) * 0.035;
     scene.add(path);
   }
 
   // Benches, low garden lights and planted trees.
   for (let i = 0; i < 5; i++) {
-    const x = 130 + i * 7;
+    const x = -165 + i * 7;
     const bench = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.22, 0.65), roof);
     bench.position.set(x, 0.62, 43 + (i % 2) * 22);
     scene.add(bench);
