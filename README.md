@@ -15,6 +15,7 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Simulated day/night cycle and automatic clear/cloudy/rain weather
 - Ambient traffic and pedestrian prototypes
 - Traffic signals, shop fronts, petrol station and pedestrian crossing props
+- Main-road streetlights, district entrance signs and a landscaped roundabout
 - Police patrol cars and a basic wanted-level/pursuit prototype
 - Hospital, ambulance and fire-station props
 - Touch controls and mobile HUD
