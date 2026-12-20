@@ -170,7 +170,7 @@ garageLabel.id='garageWorldLabel';garageLabel.textContent='CITY GARAGE';
 document.body.appendChild(garageLabel);
 
 // Vehicle collection and garage
-let driving=false,yaw=0,speed=0,gameTime=8,jumpVelocity=0;
+let driving=false,ridingBus=null,yaw=0,speed=0,gameTime=8,jumpVelocity=0;
 const vehicleTypes=[
  {name:'Street Sedan',type:'sedan',color:0xc52e32,top:0x9ac6d6,power:7,max:15},
  {name:'City SUV',type:'suv',color:0x276b45,top:0x719b9e,power:6,max:12},
@@ -341,6 +341,21 @@ enterCarButton.addEventListener('click',()=>{
  enterCarButton.textContent=driving?'EXIT CAR':'ENTER CAR';document.body.classList.toggle('driving',driving);
  document.getElementById('hint').textContent=driving?'Driving mode — joystick to steer, green to accelerate, red to brake':'Explore the city — use the joystick';
 });
+const busButton=document.getElementById('busButton');
+busButton.addEventListener('click',()=>{
+ if(ridingBus){
+  const bus=ridingBus;player.visible=true;
+  const forward=new THREE.Vector3(Math.sin(bus.g.rotation.y),0,Math.cos(bus.g.rotation.y));
+  player.position.copy(bus.g.position).add(new THREE.Vector3(3,0,0)).add(forward.multiplyScalar(2));
+  ridingBus=null;busButton.textContent='BOARD BUS';document.body.classList.remove('onBus');
+  document.getElementById('hint').textContent='You left the bus';return;
+ }
+ if(driving){document.getElementById('hint').textContent='Exit your car before boarding a bus';return;}
+ const bus=updateCityLife.findStoppedBus(player.position,7);
+ if(!bus){document.getElementById('hint').textContent='Wait beside a bus while it is stopped at a bus shelter';return;}
+ ridingBus=bus;player.visible=false;busButton.textContent='EXIT BUS';document.body.classList.add('onBus');
+ document.getElementById('hint').textContent='You are riding the city bus — exit when ready';
+});
 document.getElementById('jump').addEventListener('pointerdown',()=>{if(!driving&&player.position.y===0)jumpVelocity=6;});
 addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=true;if(e.key==='s'||e.key==='ArrowDown')keys.back=true;if(e.key==='a'||e.key==='ArrowLeft')keys.left=true;if(e.key==='d'||e.key==='ArrowRight')keys.right=true;if(e.key==='Shift')keys.sprint=true;});
 addEventListener('keyup',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=false;if(e.key==='s'||e.key==='ArrowDown')keys.back=false;if(e.key==='a'||e.key==='ArrowLeft')keys.left=false;if(e.key==='d'||e.key==='ArrowRight')keys.right=false;if(e.key==='Shift')keys.sprint=false;});
@@ -411,7 +426,7 @@ let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-previous)/1000,.05);previous=now;
- const actor=driving?car:player;
+ const actor=ridingBus?ridingBus.g:(driving?car:player);
  if(soundEnabled&&engineOscillator&&audioContext){const rev=driving?Math.abs(speed):0;engineOscillator.frequency.setTargetAtTime(48+rev*8,audioContext.currentTime,.08);engineGain.gain.setTargetAtTime(driving ? .035 : 0,audioContext.currentTime,.12);}
  document.getElementById('speedometer').textContent=(driving?Math.round(Math.abs(speed)*7):0)+' KM/H';
  refuelButton.disabled=!driving||Math.hypot(car.position.x-75,car.position.z+25)>=15||Math.abs(speed)>1||fuel>=100;
@@ -430,9 +445,14 @@ function animate(now){
  garageLabel.style.display=garageDistance<32&&!driving?'block':'none';
  garageLabel.style.left=(innerWidth/2+(garageLocation.x-player.position.x)*2.4)+'px';
  garageLabel.style.top=(innerHeight/2+(garageLocation.z-player.position.z)*2.4)+'px';
- if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
+ if(!driving&&!ridingBus){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=ridingBus;enterCarButton.textContent=driving?'EXIT CAR':'ENTER CAR';}
+ const nearbyBus=!driving&&!ridingBus?updateCityLife.findStoppedBus(player.position,7):null;
+ busButton.hidden=!ridingBus&&!nearbyBus;
+ busButton.textContent=ridingBus?'EXIT BUS':'BOARD BUS';
  const turn=THREE.MathUtils.clamp((keys.left?1:0)-(keys.right?1:0)+joystickX,-1,1);
- if(driving){
+ if(ridingBus){
+  // Passenger remains aboard while the bus follows its route.
+ }else if(driving){
   const steering=THREE.MathUtils.clamp(Math.abs(speed)*3,0,1);
   yaw+=turn*.95*steering*dt;
   if(keys.brake){
