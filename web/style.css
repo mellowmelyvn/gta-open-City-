@@ -52,3 +52,5 @@
 }
 
 #garageWorldLabel{position:fixed;z-index:3;transform:translate(-50%,-50%);padding:7px 12px;border:1px solid #62d7ff;background:#071923dd;color:#8beaff;border-radius:7px;font-weight:900;font-size:12px;letter-spacing:2px;text-shadow:0 0 9px #42c9ff;pointer-events:none;display:none}#garageButton:disabled{opacity:.55;filter:grayscale(.4)}
+
+#busButton{background:#176b86;border:1px solid #9beaff;color:#fff;font-weight:800;border-radius:9px;padding:10px 13px}#busButton[hidden]{display:none!important}body.onBus #driveControls{display:none!important}body.onBus #joystick{opacity:.45;pointer-events:none}
