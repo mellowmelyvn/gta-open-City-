@@ -49,7 +49,9 @@ for(let x=-90;x<=90;x+=25) for(let z=-90;z<=90;z+=25){
 }
 for(let x=-85;x<=85;x+=25) for(let z=-85;z<=85;z+=25){
  if(Math.abs(x%50)<10||Math.abs(z%50)<10) continue;
- box(.8,3,.8,0x65452b,x+8,1.5,z+8);
+ const treeX=x+8,treeZ=z+8;
+ if(Math.abs(treeX-Math.round(treeX/50)*50)>10&&Math.abs(treeZ-Math.round(treeZ/50)*50)>10)box(.8,3,.8,0x65452b,treeX,1.5,treeZ);
+ else continue;
  const crown=new THREE.Mesh(new THREE.SphereGeometry(2.3,10,8),new THREE.MeshStandardMaterial({color:0x286b43}));
  crown.position.set(x+8,4,z+8); crown.castShadow=true; scene.add(crown);
 }
@@ -186,7 +188,7 @@ function updateRain(dt,focus){
  p.needsUpdate=true; rain.position.set(0,0,0);
 }
 
-const keys={forward:false,back:false,left:false,right:false,sprint:false};
+const keys={forward:false,back:false,left:false,right:false,sprint:false,accelerate:false,brake:false};
 let joystickX=0,joystickY=0;
 document.querySelectorAll('[data-key]').forEach(b=>{
  const k=b.dataset.key,down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};
@@ -220,6 +222,7 @@ function resetJoystick(){joystickPointer=null;joystickX=0;joystickY=0;joystickKn
 joystick.addEventListener("pointerdown",event=>{event.preventDefault();joystickPointer=event.pointerId;joystick.setPointerCapture(event.pointerId);moveJoystick(event);});
 joystick.addEventListener("pointermove",event=>{if(event.pointerId===joystickPointer){event.preventDefault();moveJoystick(event);}});
 for(const name of ["pointerup","pointercancel","lostpointercapture"])joystick.addEventListener(name,resetJoystick);
+for(const [id,key] of [['accelerate','accelerate'],['brake','brake']]){const pedal=document.getElementById(id);const down=e=>{e.preventDefault();keys[key]=true;pedal.classList.add('pressed');};const up=e=>{e.preventDefault();keys[key]=false;pedal.classList.remove('pressed');};pedal.addEventListener('pointerdown',down);for(const eventName of ['pointerup','pointerleave','pointercancel','lostpointercapture'])pedal.addEventListener(eventName,up);}
 const sprintButton=document.getElementById('sprint');
 sprintButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.sprint=true;sprintButton.setAttribute('aria-pressed','true');});
 for(const eventName of ['pointerup','pointerleave','pointercancel']) sprintButton.addEventListener(eventName,()=>{keys.sprint=false;sprintButton.setAttribute('aria-pressed','false');});
@@ -227,7 +230,7 @@ const enterCarButton=document.getElementById('enterCar');
 enterCarButton.addEventListener('click',()=>{
  if(!driving&&player.position.distanceTo(car.position)>5){document.getElementById('hint').textContent='Move closer to the car to enter';return;}
  driving=!driving; if(driving)player.visible=false;else{player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(2,0,0));}
- enterCarButton.textContent=driving?'EXIT CAR':'ENTER CAR';
+ enterCarButton.textContent=driving?'EXIT CAR':'ENTER CAR';document.body.classList.toggle('driving',driving);
  document.getElementById('hint').textContent=driving?'Driving mode — use the arrows':'Explore the city';
 });
 document.getElementById('jump').addEventListener('pointerdown',()=>{if(!driving&&player.position.y===0)jumpVelocity=6;});
@@ -316,7 +319,7 @@ function animate(now){
  if(driving){
   const steering=THREE.MathUtils.clamp(Math.abs(speed)*3,0,1);
   yaw+=turn*.95*steering*dt;
-  if(keys.forward&&fuel>0)speed+=vehicleTypes[selectedVehicle].power*dt; if(keys.back)speed-=10*dt;
+  if((keys.forward||keys.accelerate)&&fuel>0)speed+=vehicleTypes[selectedVehicle].power*dt; if(keys.back||keys.brake)speed-=14*dt;
   if(fuel<=0)speed=0;
   if(Math.abs(speed)>.5){fuel=Math.max(0,fuel-dt*(.012+Math.abs(speed)*.0012));try{localStorage.setItem('openCityFuel',String(fuel));}catch{}renderFuel();}
   speed*=Math.pow(.985,dt*60); speed=THREE.MathUtils.clamp(speed,-5,vehicleTypes[selectedVehicle].max);
