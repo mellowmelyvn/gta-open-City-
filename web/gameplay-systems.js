@@ -17,7 +17,8 @@ export function createGameplaySystems(THREE, scene) {
   const cashEl=el('cash'), objectiveEl=el('objective'), missionButton=el('missionAction'), hint=el('hint');
   const propertyStatus=el('propertyStatus'), propertyButton=el('propertyButton');
   const healthFill=el('healthFill'), healthText=el('healthText'), inventoryText=el('inventoryText');
-  const healButton=el('healButton'), recoverButton=el('recoverButton');
+  const healButton=el('healButton'), recoverButton=el('recoverButton'), hospitalButton=el('hospitalButton');
+  let nearHospital=false;
 
   function render() {
     cashEl.textContent = '$' + cash.toLocaleString('en-US');
@@ -83,6 +84,64 @@ export function createGameplaySystems(THREE, scene) {
     if(medkits<1){hint.textContent='No medkits in your inventory';return;}
     if(health>=100){hint.textContent='Your health is already full';return;}
     medkits--; health=Math.min(100,health+50); save(); hint.textContent='Health restored by 50%';
+  });
+  hospitalButton.addEventListener('click',()=>{
+    if(!nearHospital){hint.textContent='Go to the hospital entrance for treatment';return;}
+    const cost=health<=0?300:200;
+    if(cash<cost){hint.textContent='Hospital treatment costs 
+  if(ownsSafehouse){propertyStatus.textContent='SAFEHOUSE OWNED';propertyButton.textContent='PURCHASED';propertyButton.disabled=true;}
+  render(); save();
+
+  function damage(amount,reason='Impact'){
+    if(damageCooldown>0 || health<=0) return false;
+    health=Math.max(0,health-Math.max(0,amount)); damageCooldown=1.15; save();
+    hint.textContent=health<=0?'You are critically injured — use RECOVER':reason+' • health reduced'; return true;
+  }
+  function update(dt,actor,driving,player){
+    damageCooldown=Math.max(0,damageCooldown-dt);
+    if(!driving) for(const p of pickups){
+      if(p.taken) continue; p.mesh.rotation.y+=dt*1.2;
+      if(Math.hypot(player.position.x-p.mesh.position.x,player.position.z-p.mesh.position.z)<2.4){
+        p.taken=true;p.mesh.visible=false;collected.add(p.id);medkits++;save();hint.textContent='Medkit collected — tap HEAL';
+      }
+    }
+    nearHospital=!driving && Math.hypot(player.position.x+78,player.position.z+42)<15;
+    hospitalButton.disabled=!nearHospital;
+    hospitalButton.textContent=nearHospital?(health<=0?'REVIVE $300':'TREAT $200'):'HOSPITAL';
+    if(propertyMarker.visible){
+      propertyMarker.rotation.y+=dt*.8;
+      nearSafehouse=Math.hypot(actor.position.x-50,actor.position.z+42)<9;
+      propertyStatus.textContent=nearSafehouse?'SAFEHOUSE • $700':'PROPERTY • FIND THE GOLD MARKER';
+      propertyButton.disabled=!nearSafehouse;propertyButton.textContent=nearSafehouse?'BUY SAFEHOUSE':'TOO FAR AWAY';
+    } else nearSafehouse=false;
+    if(missionMarker.visible){
+      missionMarker.rotation.y+=dt*.65;
+      const distance=Math.hypot(actor.position.x-missionMarker.position.x,actor.position.z-missionMarker.position.z);
+      if(active && driving && distance<5){
+        active=false;const reward=missions[missionIndex].reward;completed++;missionIndex++;cash+=reward;
+        missionMarker.visible=false;save();
+        hint.textContent='Mission complete! You earned $'+reward+(missionIndex>=missions.length?' — all current story jobs completed':' — next job unlocked');
+      } else if(active && distance<7 && !driving) hint.textContent='Get into a vehicle to complete this delivery';
+    }
+  }
+  function spendCash(amount){
+    const cost=Math.max(0,Number(amount)||0);
+    if(cash<cost)return false;
+    cash-=cost;save();return true;
+  }
+  function buyFood(){
+    if(health<=0||health>=100||cash<50)return false;
+    cash-=50;health=Math.min(100,health+25);save();return true;
+  }
+  function buyMedkit(){
+    if(cash<150)return false;
+    cash-=150;medkits++;save();return true;
+  }
+  return {update,damage,getCash:()=>cash,spendCash,buyFood,buyMedkit};
+}
++cost;return;}
+    cash-=cost;health=health<=0?60:100;save();
+    hint.textContent=health===60?'Hospital revived you and restored 60% health':'Hospital treatment complete — health fully restored';
   });
   if(ownsSafehouse){propertyStatus.textContent='SAFEHOUSE OWNED';propertyButton.textContent='PURCHASED';propertyButton.disabled=true;}
   render(); save();
