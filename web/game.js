@@ -1,6 +1,7 @@
 import { createCityLife } from './city-life.js';
 import { createCityServices } from './city-services.js';
 import { createCityLandmarks } from './city-landmarks.js';
+import { createCountryside } from './countryside.js';
 import { createPoliceSystem } from './police-system.js';
 import { createEmergencyServices } from './emergency-services.js';
 import { createGameplaySystems } from './gameplay-systems.js';
@@ -23,7 +24,7 @@ const sun = new THREE.DirectionalLight(0xffffff,2.2);
 sun.position.set(-45,75,35); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
 const ambient = new THREE.HemisphereLight(0xb9e5ff,0x53604c,1.1); scene.add(ambient);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({color:0x47734b,roughness:1}));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(520,520),new THREE.MeshStandardMaterial({color:0x47734b,roughness:1}));
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
 function box(w,h,d,color,x,y,z,parent=scene){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));
@@ -163,6 +164,7 @@ addEventListener('keyup',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=fals
 const updateCityLife = createCityLife(THREE, scene, box);
 const updateCityServices = createCityServices(THREE, scene, box);
 createCityLandmarks(THREE, scene, box);
+createCountryside(THREE, scene, box);
 const updatePolice = createPoliceSystem(THREE, scene, box);
 const updateEmergency = createEmergencyServices(THREE, scene, box);
 const gameplay = createGameplaySystems(THREE, scene);
@@ -214,8 +216,8 @@ function animate(now){
   torso.position.y=1.28+(Math.abs(move)>0?Math.abs(Math.sin(walkCycle*2))*.045:0);
   jumpVelocity-=16*dt;player.position.y=Math.max(0,player.position.y+jumpVelocity*dt);if(player.position.y===0)jumpVelocity=0;
  }
- actor.position.x=THREE.MathUtils.clamp(actor.position.x,-118,118);
- actor.position.z=THREE.MathUtils.clamp(actor.position.z,-118,118);
+ actor.position.x=THREE.MathUtils.clamp(actor.position.x,-245,245);
+ actor.position.z=THREE.MathUtils.clamp(actor.position.z,-245,245);
  const collisionRadius = driving ? 1.65 : 0.48;
  const hitBuilding = buildingColliders.some(b =>
   actor.position.x + collisionRadius > b.x - b.halfW &&
