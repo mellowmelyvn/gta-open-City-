@@ -74,6 +74,10 @@ This is an evolving prototype. The systems listed above are early implementation
 The gameplay prototype includes a six-stage delivery progression: First Delivery ($500), Market Supplies ($750), Night Run ($1,000), Industrial Contract ($1,250), Farm Supply Run ($1,500), and Highland Express ($2,000). Each job unlocks after the previous one is completed. Every job has a countdown timer; if time runs out, the player can retry the same job without losing campaign progress. The Industrial Contract and Farm Supply Run add two-stage gameplay: collect cargo on foot, then deliver it by vehicle to a second marker. Existing saved mission progress is preserved and safely clamped to the expanded campaign. Mission progress, delivery count, cash, property ownership, health, and medkit inventory are stored in browser save data when local storage is available.
 
 
+## Offline-ready browser install
+
+The published browser build includes a service worker that caches the game shell and bundled game files after the first successful visit. On supported Android browsers, use the browser menu's **Add to Home screen** or **Install app** option. The first visit still requires an internet connection; cached gameplay can then start offline after the cache has completed. This installable browser version is not the native Android APK.
+
 ## Browser preview
 GitHub Actions builds and publishes the browser preview to GitHub Pages when Pages is enabled with GitHub Actions as the deployment source.
 
