@@ -260,7 +260,7 @@ function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-previous)/1000,.05);previous=now;
  const actor=driving?car:player;
- if(soundEnabled&&engineOscillator&&audioContext){const rev=driving?Math.abs(speed):0;engineOscillator.frequency.setTargetAtTime(48+rev*8,audioContext.currentTime,.08);engineGain.gain.setTargetAtTime(driving?.035:0,audioContext.currentTime,.12);}
+ if(soundEnabled&&engineOscillator&&audioContext){const rev=driving?Math.abs(speed):0;engineOscillator.frequency.setTargetAtTime(48+rev*8,audioContext.currentTime,.08);engineGain.gain.setTargetAtTime(driving ? .035 : 0,audioContext.currentTime,.12);}
  document.getElementById('speedometer').textContent=(driving?Math.round(Math.abs(speed)*7):0)+' KM/H';
  const previousActorPosition = actor.position.clone();
  if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
