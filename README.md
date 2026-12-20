@@ -40,3 +40,5 @@ The game source is in `web/`. Open `web/index.html` through a local static web s
 
 ## Important status
 This is an evolving prototype. The systems listed above are early implementations and have not yet been fully play-tested, optimized, or balanced. The repository is source code, not an APK. Android packaging, device testing, performance optimization, and the full game content remain future work.
+
+- Basic building collision: vehicles stop when they hit building footprints and the player loses health
