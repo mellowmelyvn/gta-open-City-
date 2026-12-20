@@ -19,20 +19,67 @@ const renderer = new THREE.WebGLRenderer({antialias:!isMobileDevice});
 renderer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1.25:1.75));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
+renderer.toneMappingExposure=1.06;
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = true;
+renderer.domElement.style.imageRendering='auto';
 document.body.appendChild(renderer.domElement);
 
-const sun = new THREE.DirectionalLight(0xffffff,2.2);
+// Small, seamless procedural surface maps add material detail without external downloads.
+function makeSurfaceTexture(kind){
+ const size=256,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+ const ctx=canvas.getContext('2d'),image=ctx.createImageData(size,size);
+ const palettes={
+  asphalt:[67,72,76],concrete:[145,145,137],stucco:[190,185,171],grass:[93,124,69]
+ };
+ const base=palettes[kind]||palettes.concrete;
+ for(let i=0;i<image.data.length;i+=4){
+  const n=(Math.random()-.5)*(kind==='asphalt'?42:kind==='grass'?48:30);
+  image.data[i]=Math.max(0,Math.min(255,base[0]+n));
+  image.data[i+1]=Math.max(0,Math.min(255,base[1]+n));
+  image.data[i+2]=Math.max(0,Math.min(255,base[2]+n));
+  image.data[i+3]=255;
+ }
+ ctx.putImageData(image,0,0);
+ if(kind==='asphalt'){
+  for(let i=0;i<950;i++){const x=Math.random()*size,y=Math.random()*size,r=.25+Math.random()*1.2;ctx.fillStyle=Math.random()>.5?'#252a2d55':'#c1c5c455';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  for(let i=0;i<5;i++){const x=Math.random()*size,y=Math.random()*size;ctx.strokeStyle='#25282a66';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.random()*18-9,y+Math.random()*12);ctx.stroke();}
+ }else if(kind==='grass'){
+  for(let i=0;i<1500;i++){const x=Math.random()*size,y=Math.random()*size;ctx.strokeStyle=Math.random()>.5?'#294f2c88':'#d1bd7180';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-1+Math.random()*3,y-2-Math.random()*5);ctx.stroke();}
+ }else{
+  for(let i=0;i<90;i++){const x=Math.random()*size,y=Math.random()*size;ctx.fillStyle=kind==='stucco'?'#786f6040':'#55554d30';ctx.fillRect(x,y,2+Math.random()*8,.5+Math.random()*2);}
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ return texture;
+}
+const surfaceMaps={asphalt:makeSurfaceTexture('asphalt'),concrete:makeSurfaceTexture('concrete'),stucco:makeSurfaceTexture('stucco'),grass:makeSurfaceTexture('grass')};
+const surfaceMaterials={
+ asphalt:new THREE.MeshStandardMaterial({color:0xffffff,map:surfaceMaps.asphalt,roughness:.96}),
+ concrete:new THREE.MeshStandardMaterial({color:0xffffff,map:surfaceMaps.concrete,roughness:.94}),
+ building:new THREE.MeshStandardMaterial({color:0xffffff,map:surfaceMaps.stucco,roughness:.88}),
+ grass:new THREE.MeshStandardMaterial({color:0xffffff,map:surfaceMaps.grass,roughness:1})
+};
+const sun = new THREE.DirectionalLight(0xffffff,2.0);
 sun.position.set(-45,75,35); sun.castShadow=true; sun.shadow.mapSize.set(isMobileDevice?1024:2048,isMobileDevice?1024:2048); sun.shadow.camera.left=-100; sun.shadow.camera.right=100; sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100; sun.shadow.bias=-0.00025; scene.add(sun);
-const ambient = new THREE.HemisphereLight(0xb9e5ff,0x53604c,1.1); scene.add(ambient);
+const ambient = new THREE.HemisphereLight(0xc6e4ff,0x555d49,1.0); scene.add(ambient);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(520,520),new THREE.MeshStandardMaterial({color:0x47734b,roughness:1}));
+surfaceMaps.grass.repeat.set(38,38);
+surfaceMaps.asphalt.repeat.set(1.2,1.2);
+surfaceMaps.concrete.repeat.set(1.5,1.5);
+surfaceMaps.stucco.repeat.set(1.25,1.25);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(520,520),surfaceMaterials.grass);
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const buildingPalette=new Set([0x9babb2,0xc5b39b,0x718b9c,0xb7a2a0,0x8d9c82,0x596b78]);
 function box(w,h,d,color,x,y,z,parent=scene){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));
+ let material;
+ if(color===0x30363b) material=surfaceMaterials.asphalt;
+ else if(color===0x9b9d98) material=surfaceMaterials.concrete;
+ else if(buildingPalette.has(color)) material=new THREE.MeshStandardMaterial({color,map:surfaceMaps.stucco,roughness:.9});
+ else material=new THREE.MeshStandardMaterial({color,roughness:.85});
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
 }
 
