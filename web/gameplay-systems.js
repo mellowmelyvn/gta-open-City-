@@ -23,6 +23,7 @@ export function createGameplaySystems(THREE, scene) {
   const healthText = document.getElementById('healthText');
   const inventoryText = document.getElementById('inventoryText');
   const healButton = document.getElementById('healButton');
+  const recoverButton = document.getElementById('recoverButton');
 
   function save() {
     try {
@@ -43,6 +44,8 @@ export function createGameplaySystems(THREE, scene) {
     healthFill.style.width = health + '%';
     healthText.textContent = 'HEALTH ' + Math.round(health) + '%';
     inventoryText.textContent = 'MEDKITS ' + medkits;
+    recoverButton.hidden = health > 0;
+    healButton.disabled = health <= 0 || medkits < 1 || health >= 100;
   }
 
   // Delivery checkpoint.
@@ -132,7 +135,18 @@ export function createGameplaySystems(THREE, scene) {
     hint.textContent = 'Safehouse purchased! Your progress is saved';
   });
 
+  recoverButton.addEventListener('click', () => {
+    if (health > 0) return;
+    health = 50;
+    save();
+    hint.textContent = 'You recovered. Return to the city and continue exploring.';
+  });
+
   healButton.addEventListener('click', () => {
+    if (health <= 0) {
+      hint.textContent = 'Recover first before using a medkit';
+      return;
+    }
     if (medkits < 1) {
       hint.textContent = 'No medkits in your inventory';
       return;
