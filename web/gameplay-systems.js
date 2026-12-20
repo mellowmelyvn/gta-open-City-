@@ -121,5 +121,13 @@ export function createGameplaySystems(THREE, scene) {
     if(cash<cost)return false;
     cash-=cost;save();return true;
   }
-  return {update,damage,getCash:()=>cash,spendCash};
+  function buyFood(){
+    if(health<=0||health>=100||cash<50)return false;
+    cash-=50;health=Math.min(100,health+25);save();return true;
+  }
+  function buyMedkit(){
+    if(cash<150)return false;
+    cash-=150;medkits++;save();return true;
+  }
+  return {update,damage,getCash:()=>cash,spendCash,buyFood,buyMedkit};
 }
