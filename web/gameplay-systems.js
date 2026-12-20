@@ -11,6 +11,7 @@ export function createGameplaySystems(THREE, scene) {
   const collectedMedkitIds = new Set(Array.isArray(saved.collectedMedkitIds) ? saved.collectedMedkitIds : []);
   let active = false;
   let nearSafehouse = false;
+  let damageCooldown = 0;
 
   const cashEl = document.getElementById('cash');
   const objectiveEl = document.getElementById('objective');
@@ -154,7 +155,19 @@ export function createGameplaySystems(THREE, scene) {
   render();
   save();
 
+  function damage(amount, reason = "Impact") {
+    if (damageCooldown > 0 || health <= 0) return false;
+    health = Math.max(0, health - Math.max(0, amount));
+    damageCooldown = 1.15;
+    save();
+    hint.textContent = health <= 0
+      ? "You are critically injured — use a medkit after recovering"
+      : reason + " • health reduced";
+    return true;
+  }
+
   function update(dt, actor, driving, player) {
+    damageCooldown = Math.max(0, damageCooldown - dt);
     if (!driving) {
       for (const pickup of pickups) {
         if (pickup.taken) continue;
@@ -198,5 +211,5 @@ export function createGameplaySystems(THREE, scene) {
     }
   }
 
-  return { update, getCash: () => cash };
+  return { update, damage, getCash: () => cash };
 }
