@@ -480,7 +480,7 @@ function animate(now){
  if(weather==='RAIN')sun.intensity*=.45;
  updateRain(dt,actor.position);
  updateCityLife(dt,actor.position);
- updateCityServices(dt,now/1000);
+ updateCityServices(dt,now/1000,nightFactor);
  updatePolice(dt,actor,driving,speed);
  updateEmergency(dt,actor);
  gameplay.update(dt,actor,driving,player);
