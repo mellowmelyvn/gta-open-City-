@@ -523,7 +523,13 @@ function animate(now){
  updateRain(dt,actor.position);
  updateCityLife(dt,actor.position);
  updateCityServices(dt,now/1000,nightFactor);
- updatePolice(dt,actor,driving,speed);
+ if(updatePolice(dt,actor,driving,speed)){
+  gameplay.spendCash(100);
+  document.getElementById('hint').textContent='BUSTED! Police caught you. $100 fine paid and wanted level cleared.';
+  const wantedLabel=document.getElementById('wantedLevel');
+  wantedLabel.textContent='BUSTED • $100 FINE';
+  setTimeout(()=>{if(wantedLabel.textContent==='BUSTED • $100 FINE')wantedLabel.textContent='NO WANTED LEVEL';},4500);
+ }
  updateEmergency(dt,actor);
  gameplay.update(dt,actor,driving,player);
  drawMiniMap(actor);
