@@ -3,19 +3,19 @@ export function createGameplaySystems(THREE, scene) {
   let cash = Number.isFinite(saved.cash) ? saved.cash : 1000;
   let completed = Number.isFinite(saved.deliveries) ? saved.deliveries : 0;
   const missions = [
-    { name: 'FIRST DELIVERY', x: -50, z: 50, reward: 500, instruction: 'Deliver the package to the blue marker' },
-    { name: 'MARKET SUPPLIES', x: 75, z: 50, reward: 750, instruction: 'Take market supplies to the east-side marker' },
-    { name: 'NIGHT RUN', x: -75, z: -50, reward: 1000, instruction: 'Complete the night-run delivery' },
-    { name: 'INDUSTRIAL CONTRACT', x: 125, z: 75, reward: 1250, instruction: 'Deliver urgent cargo to the industrial district' },
-    { name: 'FARM SUPPLY RUN', x: 155, z: -125, reward: 1500, instruction: 'Take farm supplies to the countryside marker' },
-    { name: 'HIGHLAND EXPRESS', x: -155, z: 145, reward: 2000, instruction: 'Complete the final highland delivery contract' }
+    { name: 'FIRST DELIVERY', x: -50, z: 50, reward: 500, timeLimit: 150, instruction: 'Deliver the package to the blue marker' },
+    { name: 'MARKET SUPPLIES', x: 75, z: 50, reward: 750, timeLimit: 170, instruction: 'Take market supplies to the east-side marker' },
+    { name: 'NIGHT RUN', x: -75, z: -50, reward: 1000, timeLimit: 190, instruction: 'Complete the night-run delivery' },
+    { name: 'INDUSTRIAL CONTRACT', x: 125, z: 75, reward: 1250, timeLimit: 210, instruction: 'Deliver urgent cargo to the industrial district' },
+    { name: 'FARM SUPPLY RUN', x: 155, z: -125, reward: 1500, timeLimit: 240, instruction: 'Take farm supplies to the countryside marker' },
+    { name: 'HIGHLAND EXPRESS', x: -155, z: 145, reward: 2000, timeLimit: 270, instruction: 'Complete the final highland delivery contract' }
   ];
   let missionIndex = Number.isFinite(saved.missionIndex) ? Math.max(0, Math.min(missions.length, saved.missionIndex)) : 0;
   let ownsSafehouse = saved.ownsSafehouse === true;
   let health = Number.isFinite(saved.health) ? Math.max(0, Math.min(100, saved.health)) : 100;
   let medkits = Number.isFinite(saved.medkits) ? Math.max(0, saved.medkits) : 0;
   const collected = new Set(Array.isArray(saved.collectedMedkitIds) ? saved.collectedMedkitIds : []);
-  let active = false, nearSafehouse = false, damageCooldown = 0, nearHospital = false;
+  let active = false, nearSafehouse = false, damageCooldown = 0, nearHospital = false, missionTimeLeft = 0;
   const el = id => document.getElementById(id);
   const cashEl=el('cash'), objectiveEl=el('objective'), missionButton=el('missionAction'), hint=el('hint');
   const propertyStatus=el('propertyStatus'), propertyButton=el('propertyButton');
@@ -24,7 +24,7 @@ export function createGameplaySystems(THREE, scene) {
 
   function render() {
     cashEl.textContent = '$' + cash.toLocaleString('en-US');
-    objectiveEl.textContent = active ? missions[missionIndex].name + ': ' + missions[missionIndex].instruction :
+    objectiveEl.textContent = active ? missions[missionIndex].name + ': ' + missions[missionIndex].instruction + ' • TIME ' + Math.ceil(missionTimeLeft) + 's' :
       missionIndex >= missions.length ? 'ALL STORY JOBS COMPLETED • ' + completed + ' DELIVERIES' :
       'NEXT JOB: ' + missions[missionIndex].name + ' • REWARD $' + missions[missionIndex].reward;
     missionButton.textContent = active ? 'JOB ACTIVE' : missionIndex >= missions.length ? 'MISSIONS COMPLETE' : 'START MISSION';
@@ -71,7 +71,7 @@ export function createGameplaySystems(THREE, scene) {
 
   missionButton.addEventListener('click',()=>{
     if(active || missionIndex>=missions.length) return;
-    active=true; const m=missions[missionIndex]; missionMarker.position.set(m.x,0,m.z); missionMarker.visible=true;
+    active=true; const m=missions[missionIndex]; missionTimeLeft=m.timeLimit; missionMarker.position.set(m.x,0,m.z); missionMarker.visible=true;
     render(); hint.textContent=m.name+' started — follow the blue marker';
   });
   propertyButton.addEventListener('click',()=>{
@@ -121,6 +121,11 @@ export function createGameplaySystems(THREE, scene) {
     } else nearSafehouse=false;
     if(missionMarker.visible){
       missionMarker.rotation.y+=dt*.65;
+      if(active){
+        missionTimeLeft=Math.max(0,missionTimeLeft-dt);
+        if(missionTimeLeft<=0){active=false;missionMarker.visible=false;save();hint.textContent='Time expired — start the same job again to retry';}
+        else render();
+      }
       const distance=Math.hypot(actor.position.x-missionMarker.position.x,actor.position.z-missionMarker.position.z);
       if(active && driving && distance<5){
         active=false;const reward=missions[missionIndex].reward;completed++;missionIndex++;cash+=reward;
