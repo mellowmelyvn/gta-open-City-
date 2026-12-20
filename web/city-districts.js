@@ -41,7 +41,7 @@ export function createCityDistricts(THREE, scene, box) {
   }
 
   // Industrial estate: warehouse blocks, loading bays and a marked yard.
-  box(54, 0.12, 46, 0x686f70, 180, 0.14, 155);
+  box(70, 0.12, 70, 0x686f70, 185, 0.14, 30);
   for (const [x, z, w, d, h] of [
     [165, 8, 24, 18, 9],
     [205, 8, 28, 18, 11],
