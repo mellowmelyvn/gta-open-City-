@@ -76,7 +76,7 @@ export function createGameplaySystems(THREE, scene) {
   }
 
   missionButton.addEventListener('click',()=>{
-    if(active || missionIndex>=missions.length) return;
+    if(active || taxiActive || missionIndex>=missions.length) return;
     active=true; missionStage=0; const m=missions[missionIndex]; missionTimeLeft=m.timeLimit; lastShownMissionSecond=-1; missionMarker.position.set(m.type==='pickup'?m.pickupX:m.x,0,m.type==='pickup'?m.pickupZ:m.z); missionMarker.visible=true;
     render(); hint.textContent=m.name+' started — follow the blue marker';
   });
@@ -130,7 +130,7 @@ export function createGameplaySystems(THREE, scene) {
       propertyButton.disabled=!nearSafehouse;propertyButton.textContent=nearSafehouse?'BUY SAFEHOUSE':'TOO FAR AWAY';
     } else nearSafehouse=false;
     if(taxiActive){
-      taxiTime=Math.max(0,taxiTime-dt);taxiMarker.rotation.y+=dt*.8;
+      taxiTime=Math.max(0,taxiTime-dt);taxiMarker.rotation.y+=dt*.8;taxiButton.textContent='FARE '+Math.ceil(taxiTime)+'s';
       const td=Math.hypot(player.position.x-taxiMarker.position.x,player.position.z-taxiMarker.position.z);
       const route=taxiRoutes[(taxiRouteIndex-1)%taxiRoutes.length];
       if(taxiTime<=0){taxiActive=false;taxiMarker.visible=false;taxiButton.disabled=false;taxiButton.textContent='TAXI JOB';hint.textContent='Taxi passenger left — fare expired. You can accept another job.';}
