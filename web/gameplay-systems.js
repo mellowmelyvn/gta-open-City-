@@ -15,7 +15,7 @@ export function createGameplaySystems(THREE, scene) {
   let health = Number.isFinite(saved.health) ? Math.max(0, Math.min(100, saved.health)) : 100;
   let medkits = Number.isFinite(saved.medkits) ? Math.max(0, saved.medkits) : 0;
   const collected = new Set(Array.isArray(saved.collectedMedkitIds) ? saved.collectedMedkitIds : []);
-  let active = false, nearSafehouse = false, damageCooldown = 0, nearHospital = false, missionTimeLeft = 0;
+  let active = false, nearSafehouse = false, damageCooldown = 0, nearHospital = false, missionTimeLeft = 0, lastShownMissionSecond = -1;
   const el = id => document.getElementById(id);
   const cashEl=el('cash'), objectiveEl=el('objective'), missionButton=el('missionAction'), hint=el('hint');
   const propertyStatus=el('propertyStatus'), propertyButton=el('propertyButton');
@@ -71,7 +71,7 @@ export function createGameplaySystems(THREE, scene) {
 
   missionButton.addEventListener('click',()=>{
     if(active || missionIndex>=missions.length) return;
-    active=true; const m=missions[missionIndex]; missionTimeLeft=m.timeLimit; missionMarker.position.set(m.x,0,m.z); missionMarker.visible=true;
+    active=true; const m=missions[missionIndex]; missionTimeLeft=m.timeLimit; lastShownMissionSecond=-1; missionMarker.position.set(m.x,0,m.z); missionMarker.visible=true;
     render(); hint.textContent=m.name+' started — follow the blue marker';
   });
   propertyButton.addEventListener('click',()=>{
@@ -124,7 +124,7 @@ export function createGameplaySystems(THREE, scene) {
       if(active){
         missionTimeLeft=Math.max(0,missionTimeLeft-dt);
         if(missionTimeLeft<=0){active=false;missionMarker.visible=false;save();hint.textContent='Time expired — start the same job again to retry';}
-        else render();
+        else { const shown=Math.ceil(missionTimeLeft); if(shown!==lastShownMissionSecond){lastShownMissionSecond=shown;render();} }
       }
       const distance=Math.hypot(actor.position.x-missionMarker.position.x,actor.position.z-missionMarker.position.z);
       if(active && driving && distance<5){
