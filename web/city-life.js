@@ -4,16 +4,36 @@ export function createCityLife(THREE, scene, box) {
   const carColors = [0xe5e5e5, 0x202a36, 0xc53b32, 0xd8a72e, 0x326c9b, 0xeeeecc];
   function makeTrafficCar(x, z, axis, direction, color) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, .65, 3.6), new THREE.MeshStandardMaterial({color, roughness:.55}));
-    body.position.y=.62; body.castShadow=true; g.add(body);
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55,.62,1.65),new THREE.MeshStandardMaterial({color:0x8eb4c5,roughness:.25}));
-    cabin.position.set(0,1.18,-.2); g.add(cabin);
-    for(const sx of [-1,1]) for(const sz of [-1,1]) {
-      const w=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.18,12),new THREE.MeshStandardMaterial({color:0x17191b}));
-      w.rotation.z=Math.PI/2; w.position.set(sx*.98,.35,sz*1.15);g.add(w);
+    const paint=new THREE.MeshStandardMaterial({color,roughness:.42,metalness:.28});
+    const glass=new THREE.MeshStandardMaterial({color:0x345565,roughness:.2,metalness:.25});
+    const rubber=new THREE.MeshStandardMaterial({color:0x111315,roughness:.92});
+    const alloy=new THREE.MeshStandardMaterial({color:0xaeb8bd,metalness:.8,roughness:.25});
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.9,.65,3.6),paint);
+    body.position.y=.62;body.castShadow=true;g.add(body);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55,.62,1.65),glass);
+    cabin.position.set(0,1.18,-.2);g.add(cabin);
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(1.42,.12,1.45),paint);
+    roof.position.set(0,1.5,-.2);g.add(roof);
+    const grille=new THREE.Mesh(new THREE.BoxGeometry(.78,.22,.06),new THREE.MeshStandardMaterial({color:0x182126,metalness:.4}));
+    grille.position.set(0,.57,1.84);g.add(grille);
+    const headlights=[],brakes=[];
+    for(const sx of [-.68,.68]){
+      const front=new THREE.Mesh(new THREE.BoxGeometry(.34,.17,.07),new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0x4b4020,emissiveIntensity:.3}));
+      front.position.set(sx,.82,1.84);g.add(front);headlights.push(front);
+      const rear=new THREE.Mesh(new THREE.BoxGeometry(.34,.17,.07),new THREE.MeshStandardMaterial({color:0x8f1717,emissive:0x350000}));
+      rear.position.set(sx,.82,-1.84);g.add(rear);brakes.push(rear);
+      const bumper=new THREE.Mesh(new THREE.BoxGeometry(.48,.15,.16),alloy);
+      bumper.position.set(sx*.9,.32,1.83);g.add(bumper);
     }
-    g.position.set(x,0,z); scene.add(g);
-    traffic.push({g,axis,direction,speed:4+Math.random()*3,origin:axis==='x'?x:z});
+    const wheels=[];
+    for(const sx of [-1,1]) for(const sz of [-1,1]) {
+      const w=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.2,14),rubber);
+      w.rotation.z=Math.PI/2;w.position.set(sx*.98,.35,sz*1.15);g.add(w);wheels.push(w);
+      const rim=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.21,12),alloy);
+      rim.rotation.z=Math.PI/2;rim.position.copy(w.position);g.add(rim);
+    }
+    g.position.set(x,0,z);scene.add(g);
+    traffic.push({g,axis,direction,speed:4+Math.random()*3,wheels,brakes});
   }
   for(let lane=-100;lane<=100;lane+=50) {
     for(let i=0;i<3;i++) {
@@ -49,6 +69,8 @@ export function createCityLife(THREE, scene, box) {
       const green=t.axis==='z'?trafficClock<8:trafficClock>=10;
       const waiting=!green&&distance>0&&distance<8;
       const amount=waiting?0:t.speed*t.direction*dt;
+      t.brakes.forEach(lamp=>{lamp.material.emissiveIntensity=waiting?2.1:.12;});
+      t.wheels.forEach(wheel=>{wheel.rotation.x+=amount*2.1;});
       if(t.axis==='z') t.g.position.z+=amount; else {t.g.position.x+=amount;t.g.rotation.y=Math.PI/2;}
       const moved=t.axis==='z'?t.g.position.z:t.g.position.x;
       if(moved>112)t.g.position[t.axis==='z'?'z':'x']=-112;
