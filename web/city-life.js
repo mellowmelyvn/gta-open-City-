@@ -35,6 +35,51 @@ export function createCityLife(THREE, scene, box) {
     g.position.set(x,0,z);scene.add(g);
     traffic.push({g,axis,direction,speed:4+Math.random()*3,wheels,brakes});
   }
+  // City buses share the main road network with regular traffic.
+  function makeCityBus(x,z,axis,direction,paintColor) {
+    const g=new THREE.Group();
+    const paint=new THREE.MeshStandardMaterial({color:paintColor,metalness:.22,roughness:.48});
+    const windowMat=new THREE.MeshStandardMaterial({color:0x244b5b,metalness:.2,roughness:.22});
+    const trim=new THREE.MeshStandardMaterial({color:0xd6d9d8,metalness:.65,roughness:.3});
+    const rubber=new THREE.MeshStandardMaterial({color:0x111315,roughness:.9});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(2.45,2.65,8.2),paint);
+    body.position.y=1.55;body.castShadow=true;g.add(body);
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(2.35,.14,7.9),trim);
+    roof.position.y=2.91;g.add(roof);
+    for(const side of [-1,1]) {
+      for(let i=0;i<5;i++) {
+        const window=new THREE.Mesh(new THREE.BoxGeometry(.045,1.05,1.12),windowMat);
+        window.position.set(side*1.235,2.08,-2.75+i*1.35);g.add(window);
+      }
+      const lowerTrim=new THREE.Mesh(new THREE.BoxGeometry(.055,.12,7.7),trim);
+      lowerTrim.position.set(side*1.24,.88,0);g.add(lowerTrim);
+    }
+    const windshield=new THREE.Mesh(new THREE.BoxGeometry(2.05,1.1,.06),windowMat);
+    windshield.position.set(0,2.15,4.13);g.add(windshield);
+    const frontPanel=new THREE.Mesh(new THREE.BoxGeometry(1.6,.35,.07),trim);
+    frontPanel.position.set(0,1.15,4.14);g.add(frontPanel);
+    const destination=new THREE.Mesh(new THREE.BoxGeometry(1.2,.22,.04),new THREE.MeshBasicMaterial({color:0x17252b}));
+    destination.position.set(0,2.82,4.17);g.add(destination);
+    const headlights=[],brakes=[],wheels=[];
+    for(const sx of [-.78,.78]) {
+      const head=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.08),new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0x554020,emissiveIntensity:.35}));
+      head.position.set(sx,.95,4.16);g.add(head);headlights.push(head);
+      const rear=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,.08),new THREE.MeshStandardMaterial({color:0x9c1717,emissive:0x350000}));
+      rear.position.set(sx,.98,-4.16);g.add(rear);brakes.push(rear);
+    }
+    for(const sx of [-1,1]) for(const sz of [-2.8,0,2.8]) {
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.24,16),rubber);
+      wheel.rotation.z=Math.PI/2;wheel.position.set(sx*1.25,.48,sz);g.add(wheel);wheels.push(wheel);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.25,12),trim);
+      hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);g.add(hub);
+    }
+    g.position.set(x,0,z);scene.add(g);
+    traffic.push({g,axis,direction,speed:3.1+Math.random()*1.2,wheels,brakes});
+  }
+  makeCityBus(-48,-88,'z',1,0x267b9a);
+  makeCityBus(52,88,'z',-1,0xd4a52e);
+  makeCityBus(-88,48,'x',1,0x3b8057);
+  makeCityBus(88,-52,'x',-1,0xb84b3c);
   for(let lane=-100;lane<=100;lane+=50) {
     for(let i=0;i<3;i++) {
       const z=-90+i*75;
