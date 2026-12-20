@@ -1,4 +1,4 @@
-const CACHE_NAME = 'open-city-offline-v1';
+const CACHE_NAME = 'open-city-offline-v2';
 const APP_FILES = [
   './',
   './index.html',
