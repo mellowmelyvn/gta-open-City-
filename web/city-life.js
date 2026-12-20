@@ -60,6 +60,18 @@ export function createCityLife(THREE, scene, box) {
     frontPanel.position.set(0,1.15,4.14);g.add(frontPanel);
     const destination=new THREE.Mesh(new THREE.BoxGeometry(1.2,.22,.04),new THREE.MeshBasicMaterial({color:0x17252b}));
     destination.position.set(0,2.82,4.17);g.add(destination);
+    // Visible passengers seated inside the bus cabin.
+    const passengerColors=[0x315c86,0x8d3c36,0x42704a,0xb2a16a];
+    for(let row=0;row<3;row++) for(const side of [-1,1]) {
+      const seat=new THREE.Mesh(new THREE.BoxGeometry(.48,.42,.42),new THREE.MeshStandardMaterial({color:0x263b43,roughness:.8}));
+      seat.position.set(side*.78,.95,-2.45+row*1.65);g.add(seat);
+      const passenger=new THREE.Group();
+      const body=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.42,3,7),new THREE.MeshStandardMaterial({color:passengerColors[(row+(side>0?1:0))%passengerColors.length]}));
+      body.position.y=.35;passenger.add(body);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshStandardMaterial({color:0x9a684d}));
+      head.position.y=.7;passenger.add(head);
+      passenger.position.set(side*.78,1.12,-2.45+row*1.65);g.add(passenger);
+    }
     const headlights=[],brakes=[],wheels=[];
     for(const sx of [-.78,.78]) {
       const head=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.08),new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0x554020,emissiveIntensity:.35}));
