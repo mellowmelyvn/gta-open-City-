@@ -58,3 +58,5 @@
 #hospitalButton{border:1px solid #8bdfff88;border-radius:7px;padding:8px;background:#17465b;color:white;font-size:10px;font-weight:800}#hospitalButton:disabled{opacity:.48}
 
 #emergencyCallButton{background:#9d2934;color:#fff;border:1px solid #ffb5bd;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:900}#emergencyCallButton:disabled{opacity:.55}
+
+#fireCallButton{background:#a94b16;color:#fff;border:1px solid #ffd09a;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:900}#fireCallButton:disabled{opacity:.55}
