@@ -60,3 +60,5 @@
 #emergencyCallButton{background:#9d2934;color:#fff;border:1px solid #ffb5bd;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:900}#emergencyCallButton:disabled{opacity:.55}
 
 #fireCallButton{background:#a94b16;color:#fff;border:1px solid #ffd09a;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:900}#fireCallButton:disabled{opacity:.55}
+
+#taxiButton{background:#8a6416;color:#fff;border:1px solid #ffe09a;border-radius:7px;padding:7px 10px;font-size:10px;font-weight:900}#taxiButton:disabled{opacity:.55}
