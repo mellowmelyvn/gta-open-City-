@@ -152,7 +152,7 @@ vehicleTypes.forEach((v,i)=>{
  b.addEventListener('click',()=>{if(driving){document.getElementById('hint').textContent='Exit your current vehicle first';return;}selectVehicle(i);});
  document.getElementById('vehicleChoices').appendChild(b);
 });
-selectVehicle(0);
+selectVehicle(selectedVehicle);
 const garagePanel=document.getElementById('garagePanel');
 document.getElementById('garageButton').addEventListener('click',()=>{
  if(driving){document.getElementById('hint').textContent='Exit the vehicle before opening the garage';return;}
@@ -256,6 +256,21 @@ function drawMiniMap(actor) {
  ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,7);ctx.lineTo(0,4);ctx.lineTo(-6,7);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.restore();
 }
+let fuel=(()=>{try{return THREE.MathUtils.clamp(Number(localStorage.getItem('openCityFuel')??100),0,100);}catch{return 100;}})();
+const fuelLabel=document.getElementById('fuelLevel');
+const refuelButton=document.getElementById('refuelButton');
+function renderFuel(){fuelLabel.textContent='FUEL '+Math.round(fuel)+'%';}
+refuelButton.addEventListener('click',()=>{
+ const atStation=Math.hypot(car.position.x-75,car.position.z+25)<15;
+ if(!driving){document.getElementById('hint').textContent='Enter a vehicle before refuelling';return;}
+ if(!atStation){document.getElementById('hint').textContent='Drive to the petrol station to refuel';return;}
+ if(Math.abs(speed)>1){document.getElementById('hint').textContent='Stop the vehicle before refuelling';return;}
+ if(fuel>=100){document.getElementById('hint').textContent='Your tank is already full';return;}
+ if(!gameplay.spendCash(100)){document.getElementById('hint').textContent='You need $100 to refuel';return;}
+ fuel=100;try{localStorage.setItem('openCityFuel',String(fuel));}catch{}renderFuel();
+ document.getElementById('hint').textContent='Tank refilled — $100 paid';
+});
+renderFuel();
 let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
@@ -263,13 +278,16 @@ function animate(now){
  const actor=driving?car:player;
  if(soundEnabled&&engineOscillator&&audioContext){const rev=driving?Math.abs(speed):0;engineOscillator.frequency.setTargetAtTime(48+rev*8,audioContext.currentTime,.08);engineGain.gain.setTargetAtTime(driving ? .035 : 0,audioContext.currentTime,.12);}
  document.getElementById('speedometer').textContent=(driving?Math.round(Math.abs(speed)*7):0)+' KM/H';
+ refuelButton.disabled=!driving||Math.hypot(car.position.x-75,car.position.z+25)>=15||Math.abs(speed)>1||fuel>=100;
  const previousActorPosition = actor.position.clone();
  if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
  const turn=(keys.left?1:0)-(keys.right?1:0);
  if(driving){
   const steering=THREE.MathUtils.clamp(Math.abs(speed)*3,0,1);
   yaw+=turn*.95*steering*dt;
-  if(keys.forward)speed+=vehicleTypes[selectedVehicle].power*dt; if(keys.back)speed-=10*dt;
+  if(keys.forward&&fuel>0)speed+=vehicleTypes[selectedVehicle].power*dt; if(keys.back)speed-=10*dt;
+  if(fuel<=0)speed=Math.min(speed,0);
+  if(Math.abs(speed)>.5){fuel=Math.max(0,fuel-dt*(.012+Math.abs(speed)*.0012));try{localStorage.setItem('openCityFuel',String(fuel));}catch{}renderFuel();}
   speed*=Math.pow(.985,dt*60); speed=THREE.MathUtils.clamp(speed,-5,vehicleTypes[selectedVehicle].max);
   car.rotation.y=yaw;car.rotation.z=vehicleTypes[selectedVehicle].type==='motorcycle'?-turn*THREE.MathUtils.clamp(Math.abs(speed)/12,0,1)*.22:0;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;
   wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
