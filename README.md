@@ -18,6 +18,8 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Basic driving controls and wheel rotation
 - Persistent fuel level with fuel consumption while driving
 - Working petrol-station refuelling for $100 when the vehicle is stopped nearby
+- Three usable neighbourhood shops where the player can buy food for $50 to restore 25 health or a medkit for $150
+- Shop purchases update the saved cash and health/medkit inventory
 - Context-aware enter/exit vehicle control that activates when the player is near the selected car
 - Simulated day/night cycle and automatic clear/cloudy/rain weather
 - Ambient traffic and pedestrian prototypes
