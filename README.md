@@ -70,7 +70,7 @@ The game source is in `web/`. Open `web/index.html` through a local static web s
 This is an evolving prototype. The systems listed above are early implementations and have not yet been fully play-tested, optimized, or balanced. The repository is source code, not an APK. Android packaging, device testing, performance optimization, and the full game content remain future work.
 
 ### Story jobs
-The gameplay prototype includes a six-stage delivery progression: First Delivery ($500), Market Supplies ($750), Night Run ($1,000), Industrial Contract ($1,250), Farm Supply Run ($1,500), and Highland Express ($2,000). Each job unlocks after the previous one is completed. Existing saved mission progress is preserved and safely clamped to the expanded campaign. Mission progress, delivery count, cash, property ownership, health, and medkit inventory are stored in browser save data when local storage is available.
+The gameplay prototype includes a six-stage delivery progression: First Delivery ($500), Market Supplies ($750), Night Run ($1,000), Industrial Contract ($1,250), Farm Supply Run ($1,500), and Highland Express ($2,000). Each job unlocks after the previous one is completed. Every delivery has a countdown timer; if time runs out, the player can retry the same job without losing campaign progress. Existing saved mission progress is preserved and safely clamped to the expanded campaign. Mission progress, delivery count, cash, property ownership, health, and medkit inventory are stored in browser save data when local storage is available.
 
 
 ## Browser preview
