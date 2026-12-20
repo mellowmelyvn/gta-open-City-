@@ -102,11 +102,31 @@ const vehicleTypes=[
  {name:'Street Sedan',type:'sedan',color:0xc52e32,top:0x9ac6d6,power:7,max:15},
  {name:'City SUV',type:'suv',color:0x276b45,top:0x719b9e,power:6,max:12},
  {name:'Sport Coupe',type:'sport',color:0xe0a52b,top:0x26394b,power:10,max:21},
- {name:'Off-road 4x4',type:'offroad',color:0xaaa99a,top:0x455344,power:8,max:16}
+ {name:'Off-road 4x4',type:'offroad',color:0xaaa99a,top:0x455344,power:8,max:16},
+ {name:'Street Motorcycle',type:'motorcycle',color:0xd52d32,top:0x252a30,power:9,max:24}
 ];
 let selectedVehicle=0,car=new THREE.Group(),wheels=[];
 function buildVehicle(spec){
  const group=new THREE.Group(),wheelSet=[];
+ if(spec.type==='motorcycle'){
+  const rubber=new THREE.MeshStandardMaterial({color:0x111315,roughness:1});
+  const metal=new THREE.MeshStandardMaterial({color:0x9ba7ad,metalness:.65,roughness:.35});
+  const paint=new THREE.MeshStandardMaterial({color:spec.color,metalness:.25,roughness:.4});
+  for(const z of [-1.05,1.05]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.2,20),rubber);
+   wheel.rotation.z=Math.PI/2;wheel.position.set(0,-.12,z);group.add(wheel);wheelSet.push(wheel);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.22,12),metal);
+   hub.rotation.z=Math.PI/2;hub.position.set(0,-.12,z);group.add(hub);
+  }
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,1.35),metal);frame.position.set(0,.28,0);group.add(frame);
+  const tank=new THREE.Mesh(new THREE.SphereGeometry(.43,14,10),paint);tank.scale.set(.85,.7,1.15);tank.position.set(0,.58,-.12);group.add(tank);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.58,.18,.75),new THREE.MeshStandardMaterial({color:0x17191b}));seat.position.set(0,.68,.48);group.add(seat);
+  const engine=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.48),metal);engine.position.set(0,.12,.2);group.add(engine);
+  const fork=new THREE.Mesh(new THREE.BoxGeometry(.12,.85,.12),metal);fork.position.set(0,.27,-.82);fork.rotation.x=-.22;group.add(fork);
+  const handle=new THREE.Mesh(new THREE.BoxGeometry(1.05,.1,.12),metal);handle.position.set(0,.83,-.83);group.add(handle);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.19,12,8),new THREE.MeshBasicMaterial({color:0xfff1bd}));lamp.position.set(0,.65,-.92);group.add(lamp);
+  return {group,wheels:wheelSet};
+ }
  const width=spec.type==='suv'||spec.type==='offroad'?2.45:2.2;
  const length=spec.type==='sport'?4.4:4;
  box(width,.68,length,spec.color,0,0,0,group);
