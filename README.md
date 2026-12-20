@@ -23,6 +23,8 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Context-aware enter/exit vehicle control that activates when the player is near the selected car
 - Simulated day/night cycle and automatic clear/cloudy/rain weather
 - Ambient traffic and pedestrian prototypes
+- Four city buses circulate on the main roads, pause at designated bus-stop points and show seated passenger figures inside their cabins
+- Bus shelters with benches, stop signs and public bins positioned beside the bus routes
 - Traffic vehicles pause at junctions during red-light phases and move on green phases
 - Pedestrians move away when the player or a vehicle approaches closely
 - Traffic signals, shop fronts, petrol station and pedestrian crossing props
