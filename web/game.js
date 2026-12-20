@@ -15,14 +15,17 @@ scene.background = daySky.clone();
 scene.fog = new THREE.Fog(daySky.clone(), 65, 230);
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 500);
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const sun = new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(-45,75,35); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+sun.position.set(-45,75,35); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-100; sun.shadow.camera.right=100; sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100; sun.shadow.bias=-0.00025; scene.add(sun);
 const ambient = new THREE.HemisphereLight(0xb9e5ff,0x53604c,1.1); scene.add(ambient);
 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(520,520),new THREE.MeshStandardMaterial({color:0x47734b,roughness:1}));
@@ -99,6 +102,38 @@ for(const side of [-1,1]){
 }
 let walkCycle=0;
 
+// A physical, walk-in vehicle garage in the city (not just a menu).
+const garageLocation=new THREE.Vector3(25,0,25);
+const garageGroup=new THREE.Group();scene.add(garageGroup);
+box(19,.35,17,0x555e62,25,.18,25,garageGroup);
+box(18,.25,16,0x202a30,25,.48,25,garageGroup);
+box(18,.55,.5,0x26343b,25,7.1,33,garageGroup);
+box(.55,7,16,0x34434a,16,3.8,25,garageGroup);
+box(.55,7,16,0x34434a,34,3.8,25,garageGroup);
+box(19,.7,17,0x26343b,25,7.5,25,garageGroup);
+box(.35,6.4,.45,0x77858b,16.4,3.5,17,garageGroup);
+box(.35,6.4,.45,0x77858b,33.6,3.5,17,garageGroup);
+box(18,.55,.6,0x34434a,25,6.8,17,garageGroup);
+box(10,1.25,.28,0x071923,25,6.15,16.65,garageGroup);
+box(8,.12,.08,0x45d9ff,25,6.15,16.45,garageGroup);
+const garageSign=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.05,.18),new THREE.MeshStandardMaterial({color:0x102b3a,emissive:0x087da5,emissiveIntensity:.75,metalness:.25,roughness:.35}));
+garageSign.position.set(25,8.25,16.55);garageGroup.add(garageSign);
+for(const x of [20,30]){
+ const lift=box(.22,2.5,.22,0xe0a52b,x,1.45,24,garageGroup);
+ box(.28,.16,3.5,0xe0a52b,x,2.7,24,garageGroup);
+}
+for(const z of [20,29]){
+ box(7,.08,.12,0x38b9dc,25,.57,z,garageGroup);
+}
+for(const x of [20,30]){
+ const lamp=new THREE.PointLight(0xb9eaff,2.2,17,2);lamp.position.set(x,6.3,24);garageGroup.add(lamp);
+}
+const garageMarker=new THREE.Mesh(new THREE.TorusGeometry(2.5,.12,8,32),new THREE.MeshBasicMaterial({color:0x39dfff}));
+garageMarker.rotation.x=-Math.PI/2;garageMarker.position.set(25,.72,14);scene.add(garageMarker);
+const garageLabel=document.createElement('div');
+garageLabel.id='garageWorldLabel';garageLabel.textContent='CITY GARAGE';
+document.body.appendChild(garageLabel);
+
 // Vehicle collection and garage
 let driving=false,yaw=0,speed=0,gameTime=8,jumpVelocity=0;
 const vehicleTypes=[
@@ -154,7 +189,7 @@ function selectVehicle(index){
  try{localStorage.setItem('openCityVehicle',String(index));}catch{}
  if(car.parent)scene.remove(car);
  const built=buildVehicle(vehicleTypes[index]);car=built.group;wheels=built.wheels;vehicleHeadlights=built.headlights;vehicleBrakeLamps=built.brakeLamps;
- car.position.set(5,.65,0);car.rotation.y=yaw;scene.add(car);speed=0;
+ car.position.set(25,.65,24);car.rotation.y=Math.PI; yaw=Math.PI;scene.add(car);speed=0;
  document.querySelectorAll('#vehicleChoices button').forEach((b,i)=>b.classList.toggle('selected',i===index));
  document.getElementById('hint').textContent=vehicleTypes[index].name+' selected — go to your car';
 }
@@ -323,6 +358,14 @@ function animate(now){
  if(!nearShop&&shopPanel.classList.contains('open')){shopPanel.classList.remove('open');shopPanel.setAttribute('aria-hidden','true');}
 
  const previousActorPosition = actor.position.clone();
+ const garageDistance=Math.hypot(player.position.x-garageLocation.x,player.position.z-garageLocation.z);
+ const garageButton=document.getElementById('garageButton');
+ garageButton.disabled=driving||garageDistance>22;
+ garageButton.textContent=garageDistance<=22?'OPEN GARAGE':'GARAGE';
+ garageMarker.material.color.setHex(garageDistance<=22?0x8dffad:0x39dfff);
+ garageLabel.style.display=garageDistance<32&&!driving?'block':'none';
+ garageLabel.style.left=(innerWidth/2+(garageLocation.x-player.position.x)*2.4)+'px';
+ garageLabel.style.top=(innerHeight/2+(garageLocation.z-player.position.z)*2.4)+'px';
  if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
  const turn=THREE.MathUtils.clamp((keys.left?1:0)-(keys.right?1:0)+joystickX,-1,1);
  if(driving){
