@@ -248,7 +248,7 @@ function animate(now){
   yaw+=turn*.95*steering*dt;
   if(keys.forward)speed+=vehicleTypes[selectedVehicle].power*dt; if(keys.back)speed-=10*dt;
   speed*=Math.pow(.985,dt*60); speed=THREE.MathUtils.clamp(speed,-5,vehicleTypes[selectedVehicle].max);
-  car.rotation.y=yaw;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;
+  car.rotation.y=yaw;car.rotation.z=vehicleTypes[selectedVehicle].type==='motorcycle'?-turn*THREE.MathUtils.clamp(Math.abs(speed)/12,0,1)*.22:0;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;
   wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
  }else{
   yaw+=turn*2.4*dt;
