@@ -50,7 +50,7 @@ for(let x=-90;x<=90;x+=25) for(let z=-90;z<=90;z+=25){
 for(let x=-85;x<=85;x+=25) for(let z=-85;z<=85;z+=25){
  if(Math.abs(x%50)<10||Math.abs(z%50)<10) continue;
  const treeX=x+8,treeZ=z+8;
- if(Math.abs(treeX-Math.round(treeX/50)*50)>10&&Math.abs(treeZ-Math.round(treeZ/50)*50)>10)box(.8,3,.8,0x65452b,treeX,1.5,treeZ);
+ if(Math.abs(treeX-Math.round(treeX/50)*50)>13&&Math.abs(treeZ-Math.round(treeZ/50)*50)>13)box(.8,3,.8,0x65452b,treeX,1.5,treeZ);
  else continue;
  const crown=new THREE.Mesh(new THREE.SphereGeometry(2.3,10,8),new THREE.MeshStandardMaterial({color:0x286b43}));
  crown.position.set(x+8,4,z+8); crown.castShadow=true; scene.add(crown);
@@ -231,7 +231,7 @@ enterCarButton.addEventListener('click',()=>{
  if(!driving&&player.position.distanceTo(car.position)>5){document.getElementById('hint').textContent='Move closer to the car to enter';return;}
  driving=!driving; if(driving)player.visible=false;else{player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(2,0,0));}
  enterCarButton.textContent=driving?'EXIT CAR':'ENTER CAR';document.body.classList.toggle('driving',driving);
- document.getElementById('hint').textContent=driving?'Driving mode — use the arrows':'Explore the city';
+ document.getElementById('hint').textContent=driving?'Driving mode — joystick to steer, green to accelerate, red to brake':'Explore the city — use the joystick';
 });
 document.getElementById('jump').addEventListener('pointerdown',()=>{if(!driving&&player.position.y===0)jumpVelocity=6;});
 addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=true;if(e.key==='s'||e.key==='ArrowDown')keys.back=true;if(e.key==='a'||e.key==='ArrowLeft')keys.left=true;if(e.key==='d'||e.key==='ArrowRight')keys.right=true;if(e.key==='Shift')keys.sprint=true;});
@@ -319,7 +319,12 @@ function animate(now){
  if(driving){
   const steering=THREE.MathUtils.clamp(Math.abs(speed)*3,0,1);
   yaw+=turn*.95*steering*dt;
-  if((keys.forward||keys.accelerate)&&fuel>0)speed+=vehicleTypes[selectedVehicle].power*dt; if(keys.back||keys.brake)speed-=14*dt;
+  if(keys.brake){
+    speed-=Math.sign(speed)*Math.min(Math.abs(speed),22*dt);
+   }else{
+    if((keys.forward||keys.accelerate)&&fuel>0)speed+=vehicleTypes[selectedVehicle].power*dt;
+    if(keys.back)speed-=10*dt;
+   }
   if(fuel<=0)speed=0;
   if(Math.abs(speed)>.5){fuel=Math.max(0,fuel-dt*(.012+Math.abs(speed)*.0012));try{localStorage.setItem('openCityFuel',String(fuel));}catch{}renderFuel();}
   speed*=Math.pow(.985,dt*60); speed=THREE.MathUtils.clamp(speed,-5,vehicleTypes[selectedVehicle].max);
