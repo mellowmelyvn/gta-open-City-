@@ -27,6 +27,26 @@ export function createCityServices(THREE, scene, box) {
   for(const p of [-50,0,50]) {
     trafficLight(p-8,p-8); trafficLight(p+8,p+8,Math.PI);
   }
+  // Streetlights on the four corners of every main junction.
+  const streetLights=[];
+  const lampMetal=new THREE.MeshStandardMaterial({color:0x343d42,metalness:.72,roughness:.3});
+  const lampGlow=new THREE.MeshStandardMaterial({color:0xffe7ae,emissive:0xffc86b,emissiveIntensity:.1});
+  for(let gx=-100;gx<=100;gx+=50) for(let gz=-100;gz<=100;gz+=50) {
+    for(const sx of [-1,1]) for(const sz of [-1,1]) {
+      const x=gx+sx*10,z=gz+sz*10;
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,7.2,8),lampMetal);
+      pole.position.set(x,3.6,z);pole.castShadow=true;scene.add(pole);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,1.35),lampMetal);
+      arm.position.set(x-sx*.52,7.08,z);arm.rotation.y=sx*.12;scene.add(arm);
+      const shade=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,.16,12),lampMetal);
+      shade.position.set(x-sx*1.05,7,z);scene.add(shade);
+      const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),lampGlow.clone());
+      bulb.position.set(x-sx*1.05,6.88,z);scene.add(bulb);
+      const light=new THREE.PointLight(0xffd99a,0,25,2);
+      light.position.copy(bulb.position);scene.add(light);
+      streetLights.push({light,bulb});
+    }
+  }
   // Small neighbourhood shops with signboards and bright storefronts.
   const shopData=[[-35, -35, 'MARKET',0xd9a441], [35,35,'MINI MART',0x4c9cba], [-35,35,'CAFE',0xb86c4e]];
   for(const [x,z,label,color] of shopData) {
@@ -53,7 +73,12 @@ export function createCityServices(THREE, scene, box) {
     box(.22,.5,.18,0x17191b,fx+dx+.45,1.25,fz-.5);
   }
   const fuelSign=box(5,2.5,.3,0xc62f2f,fx,7.2,fz-7.8);
-  return function updateCityServices(dt, elapsed) {
+  return function updateCityServices(dt, elapsed, nightFactor=0) {
+    const lampPower=Math.max(0,Math.min(1,(nightFactor-.18)*1.7));
+    for(const street of streetLights){
+      street.light.intensity=lampPower*1.65;
+      street.bulb.material.emissiveIntensity=.1+lampPower*2.2;
+    }
     for(const s of signals) {
       s.phase=(s.phase+dt)%18;
       const active=s.phase<8?0:s.phase<10?1:2;
