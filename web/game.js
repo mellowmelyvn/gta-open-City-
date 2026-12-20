@@ -286,7 +286,7 @@ function animate(now){
   const steering=THREE.MathUtils.clamp(Math.abs(speed)*3,0,1);
   yaw+=turn*.95*steering*dt;
   if(keys.forward&&fuel>0)speed+=vehicleTypes[selectedVehicle].power*dt; if(keys.back)speed-=10*dt;
-  if(fuel<=0)speed=Math.min(speed,0);
+  if(fuel<=0)speed=0;
   if(Math.abs(speed)>.5){fuel=Math.max(0,fuel-dt*(.012+Math.abs(speed)*.0012));try{localStorage.setItem('openCityFuel',String(fuel));}catch{}renderFuel();}
   speed*=Math.pow(.985,dt*60); speed=THREE.MathUtils.clamp(speed,-5,vehicleTypes[selectedVehicle].max);
   car.rotation.y=yaw;car.rotation.z=vehicleTypes[selectedVehicle].type==='motorcycle'?-turn*THREE.MathUtils.clamp(Math.abs(speed)/12,0,1)*.22:0;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;
