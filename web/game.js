@@ -36,10 +36,12 @@ for(let i=-100;i<=100;i+=50){
  for(let p=-100;p<100;p+=12){box(.22,.14,4,0xe9e5d4,i,.09,p);box(4,.14,.22,0xe9e5d4,p,.09,i);}
 }
 const buildingColors=[0x9babb2,0xc5b39b,0x718b9c,0xb7a2a0,0x8d9c82,0x596b78];
+const buildingColliders = [];
 for(let x=-90;x<=90;x+=25) for(let z=-90;z<=90;z+=25){
  if(Math.abs(x%50)<10||Math.abs(z%50)<10) continue;
  const h=9+Math.random()*25,w=10+Math.random()*5,d=10+Math.random()*5;
  box(w,h,d,buildingColors[Math.floor(Math.random()*buildingColors.length)],x,h/2,z);
+ buildingColliders.push({x,z,halfW:w/2,halfD:d/2});
  for(let y=4;y<h-2;y+=5) for(let side of [-1,1]) box(.12,1.2,1.6,0x8ed4e8,x+side*(w/2+.01),y,z-2.5);
 }
 for(let x=-85;x<=85;x+=25) for(let z=-85;z<=85;z+=25){
@@ -189,6 +191,7 @@ function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-previous)/1000,.05);previous=now;
  const actor=driving?car:player;
+ const previousActorPosition = actor.position.clone();
  if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
  const turn=(keys.left?1:0)-(keys.right?1:0);
  if(driving){
@@ -211,6 +214,21 @@ function animate(now){
  }
  actor.position.x=THREE.MathUtils.clamp(actor.position.x,-118,118);
  actor.position.z=THREE.MathUtils.clamp(actor.position.z,-118,118);
+ const collisionRadius = driving ? 1.65 : 0.48;
+ const hitBuilding = buildingColliders.some(b =>
+  actor.position.x + collisionRadius > b.x - b.halfW &&
+  actor.position.x - collisionRadius < b.x + b.halfW &&
+  actor.position.z + collisionRadius > b.z - b.halfD &&
+  actor.position.z - collisionRadius < b.z + b.halfD
+ );
+ if (hitBuilding) {
+  actor.position.x = previousActorPosition.x;
+  actor.position.z = previousActorPosition.z;
+  if (driving) {
+   speed = 0;
+   gameplay.damage(12, "Vehicle collision");
+  }
+ }
  const target=actor.position.clone();target.y+=1.3;
  const offset=new THREE.Vector3(Math.sin(yaw)*-8,5,Math.cos(yaw)*-8);
  camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target);
