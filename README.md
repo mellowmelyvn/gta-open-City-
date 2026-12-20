@@ -79,3 +79,7 @@ GitHub Actions builds and publishes the browser preview to GitHub Pages when Pag
 
 ## Police arrest system
 When a wanted player is caught close to a patrol car while on foot or moving slowly in a vehicle, police arrest them, clear the wanted level, and deduct a $100 fine from saved cash. Police cars return to their patrol posts after an arrest.
+
+
+## Fire response activity
+A visible fire burns at the industrial yard. Use FIRE RESPONSE to dispatch the fire engine from the fire station. The crew drives to the fire, extinguishes it, and returns to base. The response is one of the emergency-service gameplay activities; it is an early prototype and does not yet include player-operated firefighting equipment.
