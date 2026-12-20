@@ -39,12 +39,36 @@ export function createEmergencyServices(THREE, scene, box) {
   box(8,4,.25,0x8c3030,78,2.2,59.3);
   // Small emergency dispatch notice on HUD.
   const notice=document.getElementById('emergencyNotice');
-  let noticeTimer=0;
-  return function updateEmergency(dt, actor) {
+  let noticeTimer=0, dispatchUnit=null, dispatchState='idle', dispatchCooldown=0;
+  function dispatchAmbulance(target){
+    if(dispatchCooldown>0 || dispatchState!=='idle') return false;
+    dispatchUnit=units.filter(u=>u.kind==='ambulance').sort((a,b)=>a.g.position.distanceTo(target)-b.g.position.distanceTo(target))[0];
+    if(!dispatchUnit)return false;
+    dispatchState='outbound';dispatchCooldown=30;
+    if(notice)notice.textContent='AMBULANCE DISPATCHED';
+    noticeTimer=30;return true;
+  }
+  function updateEmergency(dt, actor) {
     for(const u of units) {
       u.phase+=dt;
       u.g.position.y=.015+Math.sin(u.phase*2)*.015;
     }
-    if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0&&notice)notice.textContent='EMERGENCY SERVICES AVAILABLE';}
-  };
+    dispatchCooldown=Math.max(0,dispatchCooldown-dt);
+    if(dispatchUnit){
+      const target=dispatchState==='outbound'?actor.position:dispatchUnit.home;
+      const dx=target.x-dispatchUnit.g.position.x,dz=target.z-dispatchUnit.g.position.z;
+      const dist=Math.hypot(dx,dz);
+      if(dist>2.8){
+        const step=Math.min(dist,9*dt);
+        dispatchUnit.g.position.x+=dx/dist*step;dispatchUnit.g.position.z+=dz/dist*step;
+        dispatchUnit.g.rotation.y=Math.atan2(dx,dz);
+      }else if(dispatchState==='outbound'){
+        dispatchState='assisting';if(notice)notice.textContent='AMBULANCE ARRIVED • MEDICAL TEAM READY';noticeTimer=8;
+      }else if(dispatchState==='returning'){dispatchUnit=null;dispatchState='idle';if(notice)notice.textContent='EMERGENCY SERVICES AVAILABLE';}
+      if(dispatchState==='assisting' && noticeTimer<=0){dispatchState='returning';if(notice)notice.textContent='AMBULANCE RETURNING TO HOSPITAL';}
+    }
+    if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0&&notice&&dispatchState==='idle')notice.textContent='EMERGENCY SERVICES AVAILABLE';}
+  }
+  updateEmergency.dispatchAmbulance=dispatchAmbulance;
+  return updateEmergency;
 }
