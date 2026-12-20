@@ -65,10 +65,10 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 13. Package and optimize the game for Android
 
 ## Development
-The game source is in `web/`. Open `web/index.html` through a local static web server or deploy the `web/` folder using GitHub Pages. Three.js is currently loaded from a public CDN, so an internet connection is required for that dependency in the current prototype. A later offline-ready Android build must bundle its dependencies locally.
+The game source is in `web/`. The published browser build bundles Three.js and the local game systems into `game.js`, so the installed browser game can run offline after its first successful load and service-worker cache. Run `npm install` followed by `npm run build:web` to create the same self-contained browser build in `dist/`.
 
 ## Important status
-This is an evolving prototype. The systems listed above are early implementations and have not yet been fully play-tested, optimized, or balanced. The repository is source code, not an APK. Android packaging, device testing, performance optimization, and the full game content remain future work.
+This is an evolving prototype. The systems listed above are early implementations and have not yet been fully play-tested, optimized, or balanced. The repository includes an automated Android APK workflow that packages the bundled Three.js game in a Capacitor Android app. That APK is a native Android application wrapper around the browser game; it is not a Godot-native export. Real-device testing, further content, graphics work, and gameplay balancing are still required.
 
 ### Story jobs
 The gameplay prototype includes a six-stage delivery progression: First Delivery ($500), Market Supplies ($750), Night Run ($1,000), Industrial Contract ($1,250), Farm Supply Run ($1,500), and Highland Express ($2,000). Each job unlocks after the previous one is completed. Every job has a countdown timer; if time runs out, the player can retry the same job without losing campaign progress. The Industrial Contract and Farm Supply Run add two-stage gameplay: collect cargo on foot, then deliver it by vehicle to a second marker. Existing saved mission progress is preserved and safely clamped to the expanded campaign. Mission progress, delivery count, cash, property ownership, health, and medkit inventory are stored in browser save data when local storage is available.
@@ -88,3 +88,8 @@ When a wanted player is caught close to a patrol car while on foot or moving slo
 
 ## Fire response activity
 A visible fire burns at the industrial yard. Use FIRE RESPONSE to dispatch the fire engine from the fire station. The crew drives to the fire, extinguishes it, and returns to base. The response is one of the emergency-service gameplay activities; it is an early prototype and does not yet include player-operated firefighting equipment.
+
+
+## Android APK build
+
+Every push to `main` runs the Android build workflow. It bundles the game and Three.js locally, creates the Android app with Capacitor, and builds a debug APK. Open the **Build GTA Open City Android APK** workflow in GitHub Actions and download the `GTA-Open-City-Android-APK` artifact when the run succeeds. The APK is intended for testing and sideloading; it is not a signed Play Store release.
