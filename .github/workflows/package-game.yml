@@ -1,0 +1,35 @@
+name: Package GTA Open City
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < web/game.js
+          for file in web/*.js; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Create downloadable source package
+        run: |
+          mkdir -p release
+          cp -R web README.md release/
+          cd release
+          zip -r ../GTA-Open-City-Source.zip web README.md
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTA-Open-City-Source
+          path: GTA-Open-City-Source.zip
+          if-no-files-found: error
+          retention-days: 30
