@@ -73,6 +73,37 @@ export function createCityServices(THREE, scene, box) {
     box(.22,.5,.18,0x17191b,fx+dx+.45,1.25,fz-.5);
   }
   const fuelSign=box(5,2.5,.3,0xc62f2f,fx,7.2,fz-7.8);
+  // Public transport stops and street furniture along the main pavements.
+  const stopLocations=[[-9,-68,0],[59,68,Math.PI],[68,-9,Math.PI/2],[-68,59,-Math.PI/2]];
+  for(const [sx,sz,rot] of stopLocations) {
+    const shelter=new THREE.Group();
+    const frame=new THREE.MeshStandardMaterial({color:0x263b43,metalness:.55,roughness:.4});
+    const glass=new THREE.MeshStandardMaterial({color:0x78b7c5,transparent:true,opacity:.28,roughness:.18});
+    const roof=new THREE.MeshStandardMaterial({color:0x245c70,metalness:.35,roughness:.48});
+    for(const [px,pz] of [[-1.8,-.8],[1.8,-.8],[-1.8,.8],[1.8,.8]]) {
+      const post=new THREE.Mesh(new THREE.BoxGeometry(.12,2.7,.12),frame);
+      post.position.set(px,1.35,pz);shelter.add(post);
+    }
+    const canopy=new THREE.Mesh(new THREE.BoxGeometry(4,.18,2.1),roof);
+    canopy.position.y=2.75;shelter.add(canopy);
+    const back=new THREE.Mesh(new THREE.BoxGeometry(3.6,1.75,.055),glass);
+    back.position.set(0,1.55,-.8);shelter.add(back);
+    const sidePanel=new THREE.Mesh(new THREE.BoxGeometry(.055,1.75,1.5),glass);
+    sidePanel.position.set(-1.8,1.55,0);shelter.add(sidePanel);
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(2.7,.14,.48),new THREE.MeshStandardMaterial({color:0x34464d,metalness:.25}));
+    seat.position.set(0,.85,.18);shelter.add(seat);
+    for(const bx of [-1,0,1]) {
+      const leg=new THREE.Mesh(new THREE.BoxGeometry(.09,.72,.09),frame);
+      leg.position.set(bx,.45,.18);shelter.add(leg);
+    }
+    shelter.position.set(sx,0,sz);shelter.rotation.y=rot;scene.add(shelter);
+    const signPost=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.4,8),frame);
+    signPost.position.set(sx+2.5,1.2,sz);scene.add(signPost);
+    const signBoard=new THREE.Mesh(new THREE.BoxGeometry(.85,.65,.09),roof);
+    signBoard.position.set(sx+2.5,2.35,sz);scene.add(signBoard);
+    const bin=new THREE.Mesh(new THREE.CylinderGeometry(.28,.24,.8,12),new THREE.MeshStandardMaterial({color:0x28765a,roughness:.8}));
+    bin.position.set(sx-2.5,.4,sz+.5);scene.add(bin);
+  }
   return function updateCityServices(dt, elapsed, nightFactor=0) {
     const lampPower=Math.max(0,Math.min(1,(nightFactor-.18)*1.7));
     for(const street of streetLights){
