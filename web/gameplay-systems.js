@@ -171,35 +171,3 @@ export function createGameplaySystems(THREE, scene) {
   }
   return {update,damage,getCash:()=>cash,spendCash,buyFood,buyMedkit};
 }
-+route.reward;}
-    }
-    if(missionMarker.visible){
-      missionMarker.rotation.y+=dt*.65;
-      if(active){
-        missionTimeLeft=Math.max(0,missionTimeLeft-dt);
-        if(missionTimeLeft<=0){active=false;missionStage=0;missionMarker.visible=false;save();hint.textContent='Time expired — start the same job again to retry';}
-        else { const shown=Math.ceil(missionTimeLeft); if(shown!==lastShownMissionSecond){lastShownMissionSecond=shown;render();} }
-      }
-      const distance=Math.hypot(actor.position.x-missionMarker.position.x,actor.position.z-missionMarker.position.z);
-      if(active && driving && distance<5){
-        active=false;missionStage=0;const reward=missions[missionIndex].reward;completed++;missionIndex++;cash+=reward;
-        missionMarker.visible=false;save();
-        hint.textContent='Mission complete! You earned $'+reward+(missionIndex>=missions.length?' — all current story jobs completed':' — next job unlocked');
-      } else if(active && distance<7 && !driving) hint.textContent='Get into a vehicle to complete this delivery';
-    }
-  }
-  function spendCash(amount){
-    const cost=Math.max(0,Number(amount)||0);
-    if(cash<cost)return false;
-    cash-=cost;save();return true;
-  }
-  function buyFood(){
-    if(health<=0||health>=100||cash<50)return false;
-    cash-=50;health=Math.min(100,health+25);save();return true;
-  }
-  function buyMedkit(){
-    if(cash<150)return false;
-    cash-=150;medkits++;save();return true;
-  }
-  return {update,damage,getCash:()=>cash,spendCash,buyFood,buyMedkit};
-}
