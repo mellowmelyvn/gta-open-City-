@@ -20,7 +20,9 @@ export function createGameplaySystems(THREE, scene) {
   const cashEl=el('cash'), objectiveEl=el('objective'), missionButton=el('missionAction'), hint=el('hint');
   const propertyStatus=el('propertyStatus'), propertyButton=el('propertyButton');
   const healthFill=el('healthFill'), healthText=el('healthText'), inventoryText=el('inventoryText');
-  const healButton=el('healButton'), recoverButton=el('recoverButton'), hospitalButton=el('hospitalButton');
+  const healButton=el('healButton'), recoverButton=el('recoverButton'), hospitalButton=el('hospitalButton'), taxiButton=el('taxiButton');
+  let taxiActive=false,taxiStage=0,taxiTime=0,taxiRouteIndex=0;
+  const taxiRoutes=[{px:-25,pz:-25,dx:75,dz:-75,reward:350},{px:75,pz:25,dx:-75,dz:75,reward:450},{px:-125,pz:75,dx:125,dz:-75,reward:550}];
 
   function render() {
     cashEl.textContent = '$' + cash.toLocaleString('en-US');
@@ -45,6 +47,10 @@ export function createGameplaySystems(THREE, scene) {
   ring.rotation.x=Math.PI/2; ring.position.y=.18; missionMarker.add(ring);
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(.12,.65,5,12,1,true),new THREE.MeshBasicMaterial({color:0x35d7ff,transparent:true,opacity:.22,side:THREE.DoubleSide}));
   beam.position.y=2.6; missionMarker.add(beam); missionMarker.visible=false; scene.add(missionMarker);
+
+  const taxiMarker=new THREE.Group();
+  const taxiRing=new THREE.Mesh(new THREE.TorusGeometry(2.7,.2,10,32),new THREE.MeshBasicMaterial({color:0xffc84a}));taxiRing.rotation.x=Math.PI/2;taxiRing.position.y=.2;taxiMarker.add(taxiRing);
+  const taxiBeam=new THREE.Mesh(new THREE.CylinderGeometry(.1,.55,4,12,1,true),new THREE.MeshBasicMaterial({color:0xffc84a,transparent:true,opacity:.25,side:THREE.DoubleSide}));taxiBeam.position.y=2.1;taxiMarker.add(taxiBeam);taxiMarker.visible=false;scene.add(taxiMarker);
 
   const home = new THREE.Group();
   const base = new THREE.Mesh(new THREE.BoxGeometry(8,5,7),new THREE.MeshStandardMaterial({color:0xc7b99d,roughness:.9}));
@@ -73,6 +79,10 @@ export function createGameplaySystems(THREE, scene) {
     if(active || missionIndex>=missions.length) return;
     active=true; missionStage=0; const m=missions[missionIndex]; missionTimeLeft=m.timeLimit; lastShownMissionSecond=-1; missionMarker.position.set(m.type==='pickup'?m.pickupX:m.x,0,m.type==='pickup'?m.pickupZ:m.z); missionMarker.visible=true;
     render(); hint.textContent=m.name+' started — follow the blue marker';
+  });
+  taxiButton.addEventListener('click',()=>{
+    if(taxiActive||active){hint.textContent='Finish your current job before accepting a taxi fare';return;}
+    const route=taxiRoutes[taxiRouteIndex%taxiRoutes.length];taxiRouteIndex++;taxiActive=true;taxiStage=0;taxiTime=150;taxiMarker.position.set(route.px,0,route.pz);taxiMarker.visible=true;taxiButton.disabled=true;taxiButton.textContent='FARE ACTIVE';hint.textContent='Taxi fare accepted — leave your vehicle and pick up the passenger';
   });
   propertyButton.addEventListener('click',()=>{
     if(ownsSafehouse || !nearSafehouse) return;
@@ -119,6 +129,44 @@ export function createGameplaySystems(THREE, scene) {
       propertyStatus.textContent=nearSafehouse?'SAFEHOUSE • $700':'PROPERTY • FIND THE GOLD MARKER';
       propertyButton.disabled=!nearSafehouse;propertyButton.textContent=nearSafehouse?'BUY SAFEHOUSE':'TOO FAR AWAY';
     } else nearSafehouse=false;
+    if(taxiActive){
+      taxiTime=Math.max(0,taxiTime-dt);taxiMarker.rotation.y+=dt*.8;
+      const td=Math.hypot(player.position.x-taxiMarker.position.x,player.position.z-taxiMarker.position.z);
+      const route=taxiRoutes[(taxiRouteIndex-1)%taxiRoutes.length];
+      if(taxiTime<=0){taxiActive=false;taxiMarker.visible=false;taxiButton.disabled=false;taxiButton.textContent='TAXI JOB';hint.textContent='Taxi passenger left — fare expired. You can accept another job.';}
+      else if(taxiStage===0&&!driving&&td<4.5){taxiStage=1;taxiMarker.position.set(route.dx,0,route.dz);hint.textContent='Passenger picked up — drive them to the gold destination marker';}
+      else if(taxiStage===1&&driving&&Math.hypot(actor.position.x-route.dx,actor.position.z-route.dz)<5){taxiActive=false;taxiStage=0;taxiMarker.visible=false;cash+=route.reward;save();taxiButton.disabled=false;taxiButton.textContent='TAXI JOB';hint.textContent='Taxi fare complete — earned 
+      missionMarker.rotation.y+=dt*.65;
+      if(active){
+        missionTimeLeft=Math.max(0,missionTimeLeft-dt);
+        if(missionTimeLeft<=0){active=false;missionStage=0;missionMarker.visible=false;save();hint.textContent='Time expired — start the same job again to retry';}
+        else { const shown=Math.ceil(missionTimeLeft); if(shown!==lastShownMissionSecond){lastShownMissionSecond=shown;render();} }
+      }
+      const distance=Math.hypot(actor.position.x-missionMarker.position.x,actor.position.z-missionMarker.position.z);
+      if(active && driving && distance<5){
+        active=false;missionStage=0;const reward=missions[missionIndex].reward;completed++;missionIndex++;cash+=reward;
+        missionMarker.visible=false;save();
+        hint.textContent='Mission complete! You earned $'+reward+(missionIndex>=missions.length?' — all current story jobs completed':' — next job unlocked');
+      } else if(active && distance<7 && !driving) hint.textContent='Get into a vehicle to complete this delivery';
+    }
+  }
+  function spendCash(amount){
+    const cost=Math.max(0,Number(amount)||0);
+    if(cash<cost)return false;
+    cash-=cost;save();return true;
+  }
+  function buyFood(){
+    if(health<=0||health>=100||cash<50)return false;
+    cash-=50;health=Math.min(100,health+25);save();return true;
+  }
+  function buyMedkit(){
+    if(cash<150)return false;
+    cash-=150;medkits++;save();return true;
+  }
+  return {update,damage,getCash:()=>cash,spendCash,buyFood,buyMedkit};
+}
++route.reward;}
+    }
     if(missionMarker.visible){
       missionMarker.rotation.y+=dt*.65;
       if(active){
