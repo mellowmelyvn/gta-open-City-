@@ -30,10 +30,9 @@ jobs:
         run: |
           mkdir -p dist
           cp web/index.html web/style.css web/manifest.webmanifest web/icon.svg dist/
-          sed 's#https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js#three#' web/game.js > dist/game-entry.js
-          npx esbuild dist/game-entry.js --bundle --format=esm --minify --outfile=dist/game.js
-          rm dist/game-entry.js
-          sed -i 's#src="game.js"#src="game.js"#' dist/index.html
+          sed 's#https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js#three#' web/game.js > web/.game-entry.tmp.js
+          npx esbuild web/.game-entry.tmp.js --bundle --format=esm --minify --outfile=dist/game.js
+          rm web/.game-entry.tmp.js
           test -s dist/game.js
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
