@@ -42,3 +42,5 @@ The game source is in `web/`. Open `web/index.html` through a local static web s
 This is an evolving prototype. The systems listed above are early implementations and have not yet been fully play-tested, optimized, or balanced. The repository is source code, not an APK. Android packaging, device testing, performance optimization, and the full game content remain future work.
 
 - Basic building collision: vehicles stop when they hit building footprints and the player loses health
+
+- Recovery option: when health reaches zero, the player can recover to 50% health; medkits are available again after recovery.
