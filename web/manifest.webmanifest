@@ -1,1 +1,1 @@
-{"name":"GTA Open City","short_name":"Open City","start_url":"./","display":"standalone","background_color":"#101820","theme_color":"#101820","orientation":"landscape","icons":[]}
+{"name":"GTA Open City","short_name":"Open City","start_url":"./","display":"standalone","background_color":"#101820","theme_color":"#101820","orientation":"landscape","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
