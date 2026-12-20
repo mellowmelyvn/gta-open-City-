@@ -75,3 +75,7 @@ The gameplay prototype includes a three-stage delivery progression: First Delive
 
 ## Browser preview
 GitHub Actions builds and publishes the browser preview to GitHub Pages when Pages is enabled with GitHub Actions as the deployment source.
+
+
+## Police arrest system
+When a wanted player is caught close to a patrol car while on foot or moving slowly in a vehicle, police arrest them, clear the wanted level, and deduct a $100 fine from saved cash. Police cars return to their patrol posts after an arrest.
