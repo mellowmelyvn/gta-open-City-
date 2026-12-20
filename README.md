@@ -38,6 +38,7 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Ambulance dispatch button: call the nearest ambulance to travel toward the player, assist briefly, then return to its hospital base
 - Touch controls and mobile HUD
 - Live minimap showing player position, heading, delivery point and safehouse across the expanded city and countryside
+- Repeatable taxi side jobs: collect a passenger on foot, drive to a separate drop-off point, and earn a fare before the timer expires
 - Six-stage story campaign with increasing cash rewards; the Industrial Contract and Farm Supply Run now require the player to leave the vehicle, collect cargo at a pickup marker, then drive it to a separate destination
 - Cash balance and delivery progress saved in browser local storage
 - Starter safehouse with a visible property marker and $700 purchase interaction
