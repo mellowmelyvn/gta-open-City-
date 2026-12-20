@@ -14,8 +14,9 @@ const nightSky = new THREE.Color(0x101d38);
 scene.background = daySky.clone();
 scene.fog = new THREE.Fog(daySky.clone(), 65, 230);
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 500);
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const isMobileDevice = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+const renderer = new THREE.WebGLRenderer({antialias:!isMobileDevice});
+renderer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1.25:1.75));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
@@ -25,7 +26,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const sun = new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(-45,75,35); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-100; sun.shadow.camera.right=100; sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100; sun.shadow.bias=-0.00025; scene.add(sun);
+sun.position.set(-45,75,35); sun.castShadow=true; sun.shadow.mapSize.set(isMobileDevice?1024:2048,isMobileDevice?1024:2048); sun.shadow.camera.left=-100; sun.shadow.camera.right=100; sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100; sun.shadow.bias=-0.00025; scene.add(sun);
 const ambient = new THREE.HemisphereLight(0xb9e5ff,0x53604c,1.1); scene.add(ambient);
 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(520,520),new THREE.MeshStandardMaterial({color:0x47734b,roughness:1}));
@@ -437,8 +438,22 @@ document.getElementById('buyMedkit').addEventListener('click',()=>{
  document.getElementById('hint').textContent=result?'Medkit purchased — added to inventory':'You need $150 to buy a medkit';
 });
 let previous=performance.now();
+let animationFrameId=0;
+let animationRunning=false;
+function startAnimation(){
+ if(animationRunning||document.hidden)return;
+ animationRunning=true;
+ previous=performance.now();
+ animationFrameId=requestAnimationFrame(animate);
+}
+function stopAnimation(){
+ animationRunning=false;
+ if(animationFrameId)cancelAnimationFrame(animationFrameId);
+ animationFrameId=0;
+}
 function animate(now){
- requestAnimationFrame(animate);
+ if(!animationRunning||document.hidden){stopAnimation();return;}
+ animationFrameId=requestAnimationFrame(animate);
  const dt=Math.min((now-previous)/1000,.05);previous=now;
  const actor=ridingBus?ridingBus.g:(driving?car:player);
  if(soundEnabled&&engineOscillator&&audioContext){const rev=driving?Math.abs(speed):0;engineOscillator.frequency.setTargetAtTime(48+rev*8,audioContext.currentTime,.08);engineGain.gain.setTargetAtTime(driving ? .035 : 0,audioContext.currentTime,.12);}
@@ -543,6 +558,10 @@ function animate(now){
  renderer.render(scene,camera);
 }
 setWeather('CLEAR');
-requestAnimationFrame(animate);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopAnimation();
+ else startAnimation();
+});
+startAnimation();
 setTimeout(()=>{const l=document.getElementById('loading');if(l){l.style.opacity='0';setTimeout(()=>l.remove(),750);}},2100);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
