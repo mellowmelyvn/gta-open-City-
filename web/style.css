@@ -62,3 +62,5 @@
 #fireCallButton{background:#a94b16;color:#fff;border:1px solid #ffd09a;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:900}#fireCallButton:disabled{opacity:.55}
 
 #taxiButton{background:#8a6416;color:#fff;border:1px solid #ffe09a;border-radius:7px;padding:7px 10px;font-size:10px;font-weight:900}#taxiButton:disabled{opacity:.55}
+
+#graphicsButton{border:1px solid #a8eaff88;border-radius:6px;padding:5px 8px;background:#12384b;color:#d8f6ff;font-size:10px;font-weight:900;letter-spacing:.5px}#graphicsButton[aria-pressed="true"]{background:#176b45;border-color:#a2ffd0;box-shadow:0 0 10px #35d78a66}@media(max-width:430px){#graphicsButton{font-size:8px;padding:4px 5px}}
