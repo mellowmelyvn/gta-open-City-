@@ -108,7 +108,7 @@ const vehicleTypes=[
  {name:'Off-road 4x4',type:'offroad',color:0xaaa99a,top:0x455344,power:8,max:16},
  {name:'Street Motorcycle',type:'motorcycle',color:0xd52d32,top:0x252a30,power:9,max:24}
 ];
-let selectedVehicle=(()=>{try{return THREE.MathUtils.clamp(Number(localStorage.getItem('openCityVehicle')||0),0,4)|0;}catch{return 0;}})(),car=new THREE.Group(),wheels=[];
+let selectedVehicle=(()=>{try{return THREE.MathUtils.clamp(Number(localStorage.getItem('openCityVehicle')||0),0,4)|0;}catch{return 0;}})(),car=new THREE.Group(),wheels=[],vehicleHeadlights=[],vehicleBrakeLamps=[];
 function buildVehicle(spec){
  const group=new THREE.Group(),wheelSet=[],headlights=[],brakeLamps=[];
  if(spec.type==='motorcycle'){
