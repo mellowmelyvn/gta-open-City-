@@ -187,6 +187,7 @@ function updateRain(dt,focus){
 }
 
 const keys={forward:false,back:false,left:false,right:false,sprint:false};
+let joystickX=0,joystickY=0;
 document.querySelectorAll('[data-key]').forEach(b=>{
  const k=b.dataset.key,down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};
  b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
@@ -212,6 +213,13 @@ soundButton.addEventListener('click',async()=>{
   soundButton.textContent='SOUND OFF';soundButton.setAttribute('aria-pressed','false');
  }
 });
+const joystick=document.getElementById("joystick"),joystickKnob=document.getElementById("joystickKnob");
+let joystickPointer=null;
+function moveJoystick(event){const rect=joystick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,max=rect.width*.34,dx=event.clientX-cx,dy=event.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1,x=dx*scale,y=dy*scale;joystickKnob.style.transform="translate("+x+"px,"+y+"px)";joystickX=THREE.MathUtils.clamp(x/max,-1,1);joystickY=THREE.MathUtils.clamp(y/max,-1,1);}
+function resetJoystick(){joystickPointer=null;joystickX=0;joystickY=0;joystickKnob.style.transform="translate(0px,0px)";}
+joystick.addEventListener("pointerdown",event=>{event.preventDefault();joystickPointer=event.pointerId;joystick.setPointerCapture(event.pointerId);moveJoystick(event);});
+joystick.addEventListener("pointermove",event=>{if(event.pointerId===joystickPointer){event.preventDefault();moveJoystick(event);}});
+for(const name of ["pointerup","pointercancel","lostpointercapture"])joystick.addEventListener(name,resetJoystick);
 const sprintButton=document.getElementById('sprint');
 sprintButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.sprint=true;sprintButton.setAttribute('aria-pressed','true');});
 for(const eventName of ['pointerup','pointerleave','pointercancel']) sprintButton.addEventListener(eventName,()=>{keys.sprint=false;sprintButton.setAttribute('aria-pressed','false');});
@@ -304,7 +312,7 @@ function animate(now){
 
  const previousActorPosition = actor.position.clone();
  if(!driving){enterCarButton.disabled=player.position.distanceTo(car.position)>5;enterCarButton.textContent=enterCarButton.disabled?'MOVE TO CAR':'ENTER CAR';}else{enterCarButton.disabled=false;enterCarButton.textContent='EXIT CAR';}
- const turn=(keys.left?1:0)-(keys.right?1:0);
+ const turn=THREE.MathUtils.clamp((keys.left?1:0)-(keys.right?1:0)+joystickX,-1,1);
  if(driving){
   const steering=THREE.MathUtils.clamp(Math.abs(speed)*3,0,1);
   yaw+=turn*.95*steering*dt;
@@ -316,7 +324,7 @@ function animate(now){
   wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
  }else{
   yaw+=turn*2.4*dt;
-  const move=(keys.forward?1:0)-(keys.back?1:0);
+  const move=THREE.MathUtils.clamp((keys.forward?1:0)-(keys.back?1:0)-joystickY,-1,1);
   player.rotation.y=yaw;const walkSpeed=keys.sprint?8.5:5;
   player.position.x+=Math.sin(yaw)*move*walkSpeed*dt;player.position.z+=Math.cos(yaw)*move*walkSpeed*dt;
   walkCycle+=dt*(Math.abs(move)>0?(keys.sprint?15:10):2);
