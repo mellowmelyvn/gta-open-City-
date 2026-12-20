@@ -98,6 +98,7 @@ for(const side of [-1,1]){
 let walkCycle=0;
 
 // Vehicle collection and garage
+let driving=false,yaw=0,speed=0,gameTime=8,jumpVelocity=0;
 const vehicleTypes=[
  {name:'Street Sedan',type:'sedan',color:0xc52e32,top:0x9ac6d6,power:7,max:15},
  {name:'City SUV',type:'suv',color:0x276b45,top:0x719b9e,power:6,max:12},
@@ -105,7 +106,7 @@ const vehicleTypes=[
  {name:'Off-road 4x4',type:'offroad',color:0xaaa99a,top:0x455344,power:8,max:16},
  {name:'Street Motorcycle',type:'motorcycle',color:0xd52d32,top:0x252a30,power:9,max:24}
 ];
-let selectedVehicle=0,car=new THREE.Group(),wheels=[];
+let selectedVehicle=(()=>{try{return THREE.MathUtils.clamp(Number(localStorage.getItem('openCityVehicle')||0),0,4)|0;}catch{return 0;}})(),car=new THREE.Group(),wheels=[];
 function buildVehicle(spec){
  const group=new THREE.Group(),wheelSet=[];
  if(spec.type==='motorcycle'){
@@ -139,6 +140,7 @@ function buildVehicle(spec){
 }
 function selectVehicle(index){
  selectedVehicle=index;
+ try{localStorage.setItem('openCityVehicle',String(index));}catch{}
  if(car.parent)scene.remove(car);
  const built=buildVehicle(vehicleTypes[index]);car=built.group;wheels=built.wheels;
  car.position.set(5,.65,0);car.rotation.y=yaw;scene.add(car);speed=0;
@@ -184,7 +186,6 @@ function updateRain(dt,focus){
  p.needsUpdate=true; rain.position.set(0,0,0);
 }
 
-let driving=false,yaw=0,speed=0,gameTime=8,jumpVelocity=0;
 const keys={forward:false,back:false,left:false,right:false,sprint:false};
 document.querySelectorAll('[data-key]').forEach(b=>{
  const k=b.dataset.key,down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};
