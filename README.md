@@ -67,3 +67,7 @@ This is an evolving prototype. The systems listed above are early implementation
 
 ### Story jobs
 The gameplay prototype includes a three-stage delivery progression: First Delivery ($500), Market Supplies ($750), and Night Run ($1,000). Each job unlocks after the previous one is completed. Mission progress, delivery count, cash, property ownership, health, and medkit inventory are stored in browser save data when local storage is available.
+
+
+## Browser preview
+GitHub Actions builds and publishes the browser preview to GitHub Pages when Pages is enabled with GitHub Actions as the deployment source.
