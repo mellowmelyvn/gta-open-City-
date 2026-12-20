@@ -373,6 +373,13 @@ emergencyCallButton.addEventListener('click',()=>{
  else document.getElementById('hint').textContent='Ambulance dispatch is cooling down or already active';
 });
 function actorForEmergency(){return ridingBus?ridingBus.g:(driving?car:player);}
+const fireCallButton=document.getElementById('fireCallButton');
+fireCallButton.addEventListener('click',()=>{
+ if(updateEmergency.dispatchFireEngine()){
+  fireCallButton.disabled=true;fireCallButton.textContent='FIRE ENGINE SENT';
+  setTimeout(()=>{fireCallButton.disabled=false;fireCallButton.textContent='FIRE RESPONSE';},55000);
+ }else document.getElementById('hint').textContent='No active fire or fire engine is already responding';
+});
 
 const gameplay = createGameplaySystems(THREE, scene);
 const miniMap = document.getElementById('miniMap');
