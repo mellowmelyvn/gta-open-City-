@@ -34,6 +34,7 @@ GTA Open City is an original mobile-first 3D open-world game project. The curren
 - Industrial estate with warehouses, loading bays, storage containers and a fenced yard
 - Police patrol cars and a basic wanted-level/pursuit prototype
 - Hospital, ambulance and fire-station props
+- Hospital treatment and revival: pay $200 for full health or $300 to recover from critical injury when standing near the hospital
 - Touch controls and mobile HUD
 - Live minimap showing player position, heading, delivery point and safehouse across the expanded city and countryside
 - Three-stage delivery progression with cash rewards
