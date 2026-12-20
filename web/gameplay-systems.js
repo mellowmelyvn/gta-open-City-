@@ -6,8 +6,8 @@ export function createGameplaySystems(THREE, scene) {
     { name: 'FIRST DELIVERY', x: -50, z: 50, reward: 500, timeLimit: 150, instruction: 'Deliver the package to the blue marker' },
     { name: 'MARKET SUPPLIES', x: 75, z: 50, reward: 750, timeLimit: 170, instruction: 'Take market supplies to the east-side marker' },
     { name: 'NIGHT RUN', x: -75, z: -50, reward: 1000, timeLimit: 190, instruction: 'Complete the night-run delivery' },
-    { name: 'INDUSTRIAL CONTRACT', x: 125, z: 75, reward: 1250, timeLimit: 210, instruction: 'Deliver urgent cargo to the industrial district' },
-    { name: 'FARM SUPPLY RUN', x: 155, z: -125, reward: 1500, timeLimit: 240, instruction: 'Take farm supplies to the countryside marker' },
+    { name: 'INDUSTRIAL CONTRACT', x: 125, z: 75, pickupX: 95, pickupZ: 75, reward: 1250, timeLimit: 230, type: 'pickup', instruction: 'Collect the urgent cargo, then deliver it to the industrial district' },
+    { name: 'FARM SUPPLY RUN', x: 155, z: -125, pickupX: 125, pickupZ: -105, reward: 1500, timeLimit: 260, type: 'pickup', instruction: 'Collect farm supplies from the homestead, then drive to the delivery point' },
     { name: 'HIGHLAND EXPRESS', x: -155, z: 145, reward: 2000, timeLimit: 270, instruction: 'Complete the final highland delivery contract' }
   ];
   let missionIndex = Number.isFinite(saved.missionIndex) ? Math.max(0, Math.min(missions.length, saved.missionIndex)) : 0;
@@ -15,7 +15,7 @@ export function createGameplaySystems(THREE, scene) {
   let health = Number.isFinite(saved.health) ? Math.max(0, Math.min(100, saved.health)) : 100;
   let medkits = Number.isFinite(saved.medkits) ? Math.max(0, saved.medkits) : 0;
   const collected = new Set(Array.isArray(saved.collectedMedkitIds) ? saved.collectedMedkitIds : []);
-  let active = false, nearSafehouse = false, damageCooldown = 0, nearHospital = false, missionTimeLeft = 0, lastShownMissionSecond = -1;
+  let active = false, missionStage = 0, nearSafehouse = false, damageCooldown = 0, nearHospital = false, missionTimeLeft = 0, lastShownMissionSecond = -1;
   const el = id => document.getElementById(id);
   const cashEl=el('cash'), objectiveEl=el('objective'), missionButton=el('missionAction'), hint=el('hint');
   const propertyStatus=el('propertyStatus'), propertyButton=el('propertyButton');
@@ -24,7 +24,7 @@ export function createGameplaySystems(THREE, scene) {
 
   function render() {
     cashEl.textContent = '$' + cash.toLocaleString('en-US');
-    objectiveEl.textContent = active ? missions[missionIndex].name + ': ' + missions[missionIndex].instruction + ' • TIME ' + Math.ceil(missionTimeLeft) + 's' :
+    objectiveEl.textContent = active ? missions[missionIndex].name + ': ' + (missions[missionIndex].type === 'pickup' && missionStage === 0 ? 'COLLECT THE CARGO ON FOOT' : missions[missionIndex].type === 'pickup' ? 'CARGO COLLECTED • DRIVE TO THE DELIVERY MARKER' : missions[missionIndex].instruction) + ' • TIME ' + Math.ceil(missionTimeLeft) + 's' :
       missionIndex >= missions.length ? 'ALL STORY JOBS COMPLETED • ' + completed + ' DELIVERIES' :
       'NEXT JOB: ' + missions[missionIndex].name + ' • REWARD $' + missions[missionIndex].reward;
     missionButton.textContent = active ? 'JOB ACTIVE' : missionIndex >= missions.length ? 'MISSIONS COMPLETE' : 'START MISSION';
@@ -71,7 +71,7 @@ export function createGameplaySystems(THREE, scene) {
 
   missionButton.addEventListener('click',()=>{
     if(active || missionIndex>=missions.length) return;
-    active=true; const m=missions[missionIndex]; missionTimeLeft=m.timeLimit; lastShownMissionSecond=-1; missionMarker.position.set(m.x,0,m.z); missionMarker.visible=true;
+    active=true; missionStage=0; const m=missions[missionIndex]; missionTimeLeft=m.timeLimit; lastShownMissionSecond=-1; missionMarker.position.set(m.type==='pickup'?m.pickupX:m.x,0,m.type==='pickup'?m.pickupZ:m.z); missionMarker.visible=true;
     render(); hint.textContent=m.name+' started — follow the blue marker';
   });
   propertyButton.addEventListener('click',()=>{
@@ -123,12 +123,12 @@ export function createGameplaySystems(THREE, scene) {
       missionMarker.rotation.y+=dt*.65;
       if(active){
         missionTimeLeft=Math.max(0,missionTimeLeft-dt);
-        if(missionTimeLeft<=0){active=false;missionMarker.visible=false;save();hint.textContent='Time expired — start the same job again to retry';}
+        if(missionTimeLeft<=0){active=false;missionStage=0;missionMarker.visible=false;save();hint.textContent='Time expired — start the same job again to retry';}
         else { const shown=Math.ceil(missionTimeLeft); if(shown!==lastShownMissionSecond){lastShownMissionSecond=shown;render();} }
       }
       const distance=Math.hypot(actor.position.x-missionMarker.position.x,actor.position.z-missionMarker.position.z);
       if(active && driving && distance<5){
-        active=false;const reward=missions[missionIndex].reward;completed++;missionIndex++;cash+=reward;
+        active=false;missionStage=0;const reward=missions[missionIndex].reward;completed++;missionIndex++;cash+=reward;
         missionMarker.visible=false;save();
         hint.textContent='Mission complete! You earned $'+reward+(missionIndex>=missions.length?' — all current story jobs completed':' — next job unlocked');
       } else if(active && distance<7 && !driving) hint.textContent='Get into a vehicle to complete this delivery';
