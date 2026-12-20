@@ -51,13 +51,27 @@ export function createCityLife(THREE, scene, box) {
     shirt.position.y=.7;p.add(shirt);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshStandardMaterial({color:skin[i%skin.length]}));
     head.position.y=1.25;p.add(head);
+    const pantsMat=new THREE.MeshStandardMaterial({color:[0x252b35,0x35302a,0x202d28][i%3],roughness:.95});
+    const limbPivots=[];
+    for(const side of [-1,1]){
+      const arm=new THREE.Group();arm.position.set(side*.29,.98,0);p.add(arm);
+      const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.38,3,6),shirt.material);
+      sleeve.position.y=-.23;arm.add(sleeve);
+      const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshStandardMaterial({color:skin[i%skin.length]}));
+      hand.position.y=-.48;arm.add(hand);limbPivots.push(arm);
+      const leg=new THREE.Group();leg.position.set(side*.13,.43,0);p.add(leg);
+      const trousers=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.35,3,6),pantsMat);
+      trousers.position.y=-.22;leg.add(trousers);
+      const shoe=new THREE.Mesh(new THREE.BoxGeometry(.2,.1,.31),new THREE.MeshStandardMaterial({color:0x17191c,roughness:.9}));
+      shoe.position.set(0,-.46,.07);leg.add(shoe);limbPivots.push(leg);
+    }
     const alongX=Math.random()<.5;
     const roadLine=Math.round((Math.random()-.5)*4)*50;
     const side=Math.random()<.5?-1:1;
     const x=alongX?(Math.random()-.5)*210:roadLine+side*9;
     const z=alongX?roadLine+side*9:(Math.random()-.5)*210;
     p.position.set(x,0,z);scene.add(p);
-    people.push({p,alongX,direction:Math.random()<.5?-1:1,speed:.65+Math.random()*.55,side,roadLine});
+    people.push({p,alongX,direction:Math.random()<.5?-1:1,speed:.65+Math.random()*.55,side,roadLine,limbPivots,phase:Math.random()*Math.PI*2});
   }
   let trafficClock=0;
   return function updateCityLife(dt, focus) {
@@ -93,6 +107,9 @@ export function createCityLife(THREE, scene, box) {
       }
       if(n.p.position.x>108||n.p.position.x< -108||n.p.position.z>108||n.p.position.z< -108)n.direction*=-1;
       n.p.rotation.y=n.alongX?(n.direction>0?Math.PI/2:-Math.PI/2):(n.direction>0?0:Math.PI);
+      n.phase+=dt*(distance<5?5:n.speed*5);
+      const swing=Math.sin(n.phase)*.48;
+      n.limbPivots.forEach((limb,index)=>{limb.rotation.x=index%2===0?swing:-swing;});
     }
   };
 }
