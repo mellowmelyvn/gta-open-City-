@@ -110,7 +110,7 @@ const vehicleTypes=[
 ];
 let selectedVehicle=(()=>{try{return THREE.MathUtils.clamp(Number(localStorage.getItem('openCityVehicle')||0),0,4)|0;}catch{return 0;}})(),car=new THREE.Group(),wheels=[];
 function buildVehicle(spec){
- const group=new THREE.Group(),wheelSet=[];
+ const group=new THREE.Group(),wheelSet=[],headlights=[],brakeLamps=[];
  if(spec.type==='motorcycle'){
   const rubber=new THREE.MeshStandardMaterial({color:0x111315,roughness:1});
   const metal=new THREE.MeshStandardMaterial({color:0x9ba7ad,metalness:.65,roughness:.35});
@@ -128,7 +128,9 @@ function buildVehicle(spec){
   const fork=new THREE.Mesh(new THREE.BoxGeometry(.12,.85,.12),metal);fork.position.set(0,.27,-.82);fork.rotation.x=-.22;group.add(fork);
   const handle=new THREE.Mesh(new THREE.BoxGeometry(1.05,.1,.12),metal);handle.position.set(0,.83,-.83);group.add(handle);
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.19,12,8),new THREE.MeshBasicMaterial({color:0xfff1bd}));lamp.position.set(0,.65,-.92);group.add(lamp);
-  return {group,wheels:wheelSet};
+  const beam=new THREE.PointLight(0xffe6b2,0,24,2);beam.position.set(0,.62,-1.05);group.add(beam);headlights.push(beam);
+  const rear=new THREE.Mesh(new THREE.BoxGeometry(.42,.16,.08),new THREE.MeshStandardMaterial({color:0x8d1010,emissive:0x000000}));rear.position.set(0,.48,1.05);group.add(rear);brakeLamps.push(rear);
+  return {group,wheels:wheelSet,headlights,brakeLamps};
  }
  const width=spec.type==='suv'||spec.type==='offroad'?2.45:2.2;
  const length=spec.type==='sport'?4.4:4;
@@ -138,13 +140,20 @@ function buildVehicle(spec){
   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(spec.type==='offroad'?.44:.38,spec.type==='offroad'?.44:.38,.24,16),new THREE.MeshStandardMaterial({color:0x17191b}));
   wheel.rotation.z=Math.PI/2;wheel.position.set(x,-.27,z);group.add(wheel);wheelSet.push(wheel);
  }
- return {group,wheels:wheelSet};
+ for(const x of [-.68,.68]){
+  const lens=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.08),new THREE.MeshStandardMaterial({color:0xfff0c2,emissive:0x55401b,emissiveIntensity:.35}));
+  lens.position.set(x,.28,2.02);group.add(lens);
+  const beam=new THREE.PointLight(0xffe6b2,0,30,2);beam.position.set(x,.38,2.08);group.add(beam);headlights.push(beam);
+  const rear=new THREE.Mesh(new THREE.BoxGeometry(.38,.18,.08),new THREE.MeshStandardMaterial({color:0x9b1717,emissive:0x250000}));
+  rear.position.set(x,.32,-2.02);group.add(rear);brakeLamps.push(rear);
+ }
+ return {group,wheels:wheelSet,headlights,brakeLamps};
 }
 function selectVehicle(index){
  selectedVehicle=index;
  try{localStorage.setItem('openCityVehicle',String(index));}catch{}
  if(car.parent)scene.remove(car);
- const built=buildVehicle(vehicleTypes[index]);car=built.group;wheels=built.wheels;
+ const built=buildVehicle(vehicleTypes[index]);car=built.group;wheels=built.wheels;vehicleHeadlights=built.headlights;vehicleBrakeLamps=built.brakeLamps;
  car.position.set(5,.65,0);car.rotation.y=yaw;scene.add(car);speed=0;
  document.querySelectorAll('#vehicleChoices button').forEach((b,i)=>b.classList.toggle('selected',i===index));
  document.getElementById('hint').textContent=vehicleTypes[index].name+' selected — go to your car';
@@ -367,6 +376,9 @@ function animate(now){
  const hh=String(Math.floor(gameTime)).padStart(2,'0'),mm=String(Math.floor((gameTime%1)*60)).padStart(2,'0');
  document.getElementById('clock').textContent=hh+':'+mm;
  const daylight=Math.max(0,Math.sin((gameTime-6)/12*Math.PI));
+  const nightFactor=1-daylight;
+  vehicleHeadlights.forEach(light=>{light.intensity=nightFactor>.48?2.2:0;});
+  vehicleBrakeLamps.forEach(lamp=>{lamp.material.emissive.setHex(keys.brake?0xff2020:0x000000);lamp.material.emissiveIntensity=keys.brake?2.2:0;});
  const sky=nightSky.clone().lerp(daySky,daylight);
  scene.background.copy(sky);scene.fog.color.copy(sky);
  sun.intensity=.25+daylight*2.0;ambient.intensity=.35+daylight*.75;
