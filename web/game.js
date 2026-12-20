@@ -1,5 +1,6 @@
 import { createCityLife } from './city-life.js';
 import { createCityServices } from './city-services.js';
+import { createCityLandmarks } from './city-landmarks.js';
 import { createPoliceSystem } from './police-system.js';
 import { createEmergencyServices } from './emergency-services.js';
 import { createGameplaySystems } from './gameplay-systems.js';
@@ -161,6 +162,7 @@ addEventListener('keyup',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=fals
 
 const updateCityLife = createCityLife(THREE, scene, box);
 const updateCityServices = createCityServices(THREE, scene, box);
+createCityLandmarks(THREE, scene, box);
 const updatePolice = createPoliceSystem(THREE, scene, box);
 const updateEmergency = createEmergencyServices(THREE, scene, box);
 const gameplay = createGameplaySystems(THREE, scene);
