@@ -50,9 +50,17 @@ export function createCityLife(THREE, scene, box) {
       if(moved< -112)t.g.position[t.axis==='z'?'z':'x']=112;
     }
     for(const n of people) {
-      n.angle+= (Math.random()-.5)*.15;
-      n.p.position.x+=Math.sin(n.angle)*n.speed*dt;
-      n.p.position.z+=Math.cos(n.angle)*n.speed*dt;
+      const dx=n.p.position.x-focus.x,dz=n.p.position.z-focus.z;
+      const distance=Math.hypot(dx,dz);
+      if(distance<5&&distance>.001){
+        n.angle=Math.atan2(dx,dz);
+        n.p.position.x+=Math.sin(n.angle)*2.8*dt;
+        n.p.position.z+=Math.cos(n.angle)*2.8*dt;
+      }else{
+        n.angle+=(Math.random()-.5)*.15;
+        n.p.position.x+=Math.sin(n.angle)*n.speed*dt;
+        n.p.position.z+=Math.cos(n.angle)*n.speed*dt;
+      }
       n.p.rotation.y=n.angle;
       if(Math.abs(n.p.position.x)>112||Math.abs(n.p.position.z)>112)n.angle+=Math.PI;
     }
